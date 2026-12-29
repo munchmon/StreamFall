@@ -2,6 +2,8 @@
 # 메뉴 코드를 고쳤을 때만 실행한다(Visual Studio C++ 도구와 Windows SDK 필요):
 #   powershell -ExecutionPolicy Bypass -File tools\make-menu.ps1
 # 서명 인증서(CN=StreamFall)는 이 PC의 사용자 저장소에 한 번 만들어 계속 쓴다. 새로 만들어지면 사용자들은 메뉴를 다시 등록해야 한다.
+# 서명 키가 다른 PC에 있으면 -Unsigned 파일이름.msix 로 서명 전 파일만 만들고, 키가 있는 PC에서 signtool로 서명한다.
+param([string]$Unsigned)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $root 'src\StreamFall.Menu'
@@ -41,6 +43,15 @@ $version = '1.{0}.{1}.{2}' -f [int]$now.ToString('yyMM'), [int]$now.ToString('dd
 $manifest = [IO.File]::ReadAllText((Join-Path $src 'AppxManifest.xml')).Replace('Version="1.0.0.0"', "Version=`"$version`"")
 [IO.File]::WriteAllText((Join-Path $pkg 'AppxManifest.xml'), $manifest)
 
+$sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
+    Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1 -ExpandProperty DirectoryName
+if ($Unsigned) {
+    Invoke-Checked "$sdk\makeappx.exe" @('pack', '/o', '/d', $pkg, '/p', $Unsigned)
+    Remove-Item $tmp -Recurse -Force
+    Write-Host "서명 전 파일: $Unsigned ($version)"
+    return
+}
+
 $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object Subject -eq 'CN=StreamFall' | Select-Object -First 1
 if (-not $cert) {
     $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=StreamFall' -FriendlyName 'StreamFall menu signing' `
@@ -48,8 +59,6 @@ if (-not $cert) {
         -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
 }
 
-$sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
-    Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1 -ExpandProperty DirectoryName
 $msix = Join-Path $app 'menu.msix'
 Invoke-Checked "$sdk\makeappx.exe" @('pack', '/o', '/d', $pkg, '/p', $msix)
 Invoke-Checked "$sdk\signtool.exe" @('sign', '/fd', 'SHA256', '/sha1', $cert.Thumbprint, $msix)

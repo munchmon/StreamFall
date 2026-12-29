@@ -224,10 +224,10 @@
     "コピーの記録を開き、失敗したファイルをすべて表示します。",
     "打开复制记录，显示所有失败的文件。"
   ],
-  "복사 방식을 고릅니다.\n\n자동 (권장): NAS 에이전트에 연결되면 NAS 가속, 아니면 자체 병렬 복사를 씁니다.\nrobocopy: Windows 기본 복사 도구를 실행합니다. 가장 오래 검증된 방식입니다.\n자체 병렬 복사: 작은 파일은 여러 개를 동시에, 큰 파일은 2개씩 보내되 64MB 이상이면 4조각으로 나눠 동시에 보냅니다. NAS에 설치할 것이 없습니다.\nNAS 가속: 작은 파일을 한 줄기로 묶어 NAS 에이전트로 보냅니다. 작은 파일이 많을 때 가장 빠르며, NAS에 에이전트 설치가 필요합니다.": [
-    "Chooses how files are copied.\n\nAuto (recommended): uses NAS boost when the NAS agent can be reached, otherwise parallel copy.\nrobocopy: runs the copy tool built into Windows. The longest-proven method.\nParallel copy: sends many small files at once and large files two at a time, splitting files of 64 MB or more into 4 parts. Nothing to install on the NAS.\nNAS boost: packs small files into one stream for the NAS agent. The fastest choice for lots of small files; the agent must be installed on the NAS.",
-    "コピーの方式を選びます。\n\n自動(推奨): NAS エージェントに接続できれば NAS 高速化、できなければ並列コピーを使います。\nrobocopy: Windows 標準のコピーツールを実行します。最も長く使われてきた方式です。\n並列コピー: 小さなファイルは複数同時に、大きなファイルは 2 個ずつ送り、64 MB 以上は 4 分割して同時に送ります。NAS への導入は不要です。\nNAS 高速化: 小さなファイルを一つの流れにまとめて NAS エージェントへ送ります。小さなファイルが多いときに最も速く、NAS へのエージェントの導入が必要です。",
-    "选择复制方式。\n\n自动(推荐)：能连接到 NAS 代理时使用 NAS 加速，否则使用并行复制。\nrobocopy：运行 Windows 自带的复制工具，是经过最长时间验证的方式。\n并行复制：同时发送多个小文件，大文件每次发送 2 个，64 MB 及以上的文件分成 4 段同时发送。NAS 上无需安装任何东西。\nNAS 加速：将小文件合并为一个数据流发送给 NAS 代理。小文件很多时最快，需要在 NAS 上安装代理。"
+  "복사 방식을 고릅니다.\n\n자동 (권장): NAS 에이전트에 연결되면 NAS 가속, 아니면 자체 병렬 복사를 씁니다.\nrobocopy: Windows 기본 복사 도구를 실행합니다. 가장 오래 검증된 방식입니다.\n자체 병렬 복사: 작은 파일은 여러 개를 동시에, 큰 파일은 2개씩 보내되 64MB 이상이면 4조각으로 나눠 동시에 보냅니다(같은 드라이브 안이거나 PC에 연결된 하드디스크면 나누지 않음). NAS에 설치할 것이 없습니다.\nNAS 가속: 작은 파일을 한 줄기로 묶어 NAS 에이전트로 보냅니다. 작은 파일이 많을 때 가장 빠르며, NAS에 에이전트 설치가 필요합니다.": [
+    "Chooses how files are copied.\n\nAuto (recommended): uses NAS boost when the NAS agent can be reached, otherwise parallel copy.\nrobocopy: runs the copy tool built into Windows. The longest-proven method.\nParallel copy: sends many small files at once and large files two at a time, splitting files of 64 MB or more into 4 parts (not within the same drive or with a hard disk in this PC). Nothing to install on the NAS.\nNAS boost: packs small files into one stream for the NAS agent. The fastest choice for lots of small files; the agent must be installed on the NAS.",
+    "コピーの方式を選びます。\n\n自動(推奨): NAS エージェントに接続できれば NAS 高速化、できなければ並列コピーを使います。\nrobocopy: Windows 標準のコピーツールを実行します。最も長く使われてきた方式です。\n並列コピー: 小さなファイルは複数同時に、大きなファイルは 2 個ずつ送り、64 MB 以上は 4 分割して同時に送ります(同じドライブ内や PC のハードディスクでは分割しません)。NAS への導入は不要です。\nNAS 高速化: 小さなファイルを一つの流れにまとめて NAS エージェントへ送ります。小さなファイルが多いときに最も速く、NAS へのエージェントの導入が必要です。",
+    "选择复制方式。\n\n自动(推荐)：能连接到 NAS 代理时使用 NAS 加速，否则使用并行复制。\nrobocopy：运行 Windows 自带的复制工具，是经过最长时间验证的方式。\n并行复制：同时发送多个小文件，大文件每次发送 2 个，64 MB 及以上的文件分成 4 段同时发送(在同一驱动器内或使用本机机械硬盘时不分段)。NAS 上无需安装任何东西。\nNAS 加速：将小文件合并为一个数据流发送给 NAS 代理。小文件很多时最快，需要在 NAS 上安装代理。"
   ],
   "폴더의 빈 곳을 우클릭했을 때 'StreamFall로 붙여넣기'가 나오게 합니다.\n탐색기에서 파일을 복사(Ctrl+C)한 뒤 대상 폴더에서 이 메뉴를 고르면, 바로 복사하고 진행 상황을 작은 창으로 보여 줍니다.\nWindows 11에서는 처음 등록할 때 인증서 설치를 위해 관리자 권한을 한 번 묻습니다.": [
     "Adds 'Paste with StreamFall' to the menu you get by right-clicking an empty area of a folder.\nCopy files in Explorer (Ctrl+C), then choose it in the destination folder. Copying starts right away and a small window shows the progress.\nOn Windows 11, administrator permission is asked for once, to install a certificate.",
@@ -244,10 +244,10 @@
     "よく使うフォルダーをエクスプローラーの「送る」メニューに追加します。\nファイルを右クリック → 送る →「StreamFall - フォルダー名」を選ぶと、そのフォルダーへすぐにコピーします。\nWindows 11 では、右クリック →「その他のオプションを確認」→「送る」の中にあります。",
     "将常用文件夹添加到资源管理器的“发送到”菜单。\n右键点击文件 → 发送到 →“StreamFall - 文件夹名”，即可直接复制到该文件夹。\n在 Windows 11 上，位于右键 →“显示更多选项”→“发送到”中。"
   ],
-  "동시에 보내는 파일 수입니다. 작은 파일이 많으면 높일수록 빨라지고(16~32 권장), 큰 파일은 이 값과 상관없이 2개씩, 64MB 이상이면 파일마다 4조각으로 나눠 보냅니다.": [
-    "How many files are sent at the same time. With many small files, higher is faster (16–32 recommended). Large files are always sent two at a time, and files of 64 MB or more are split into 4 parts.",
-    "同時に送るファイルの数です。小さなファイルが多いときは大きくするほど速くなります(16~32 を推奨)。大きなファイルはこの値に関係なく 2 個ずつ、64 MB 以上はファイルごとに 4 分割して送ります。",
-    "同时发送的文件数量。小文件较多时，数值越大越快(推荐 16~32)。大文件不受此值影响，每次发送 2 个；64 MB 及以上的文件会分成 4 段发送。"
+  "동시에 보내는 파일 수입니다. 작은 파일이 많으면 높일수록 빨라지고(16~32 권장), 큰 파일은 이 값과 상관없이 2개씩, 64MB 이상이면 파일마다 4조각으로 나눠 보냅니다. 같은 드라이브 안이거나 PC에 연결된 하드디스크면 나누지 않습니다.": [
+    "How many files are sent at the same time. With many small files, higher is faster (16–32 recommended). Large files are always sent two at a time, and files of 64 MB or more are split into 4 parts, except within the same drive or with a hard disk in this PC.",
+    "同時に送るファイルの数です。小さなファイルが多いときは大きくするほど速くなります(16~32 を推奨)。大きなファイルはこの値に関係なく 2 個ずつ、64 MB 以上はファイルごとに 4 分割して送ります。同じドライブ内や PC のハードディスクでは分割しません。",
+    "同时发送的文件数量。小文件较多时，数值越大越快(推荐 16~32)。大文件不受此值影响，每次发送 2 个；64 MB 及以上的文件会分成 4 段发送，在同一驱动器内或使用本机机械硬盘时不分段。"
   ],
   "파일 복사가 실패했을 때 다시 시도하는 횟수와, 시도 사이에 기다리는 시간(초)입니다. 끝까지 실패한 파일은 진행 창에서 알려 줍니다.": [
     "How many times to retry a file that fails to copy, and how many seconds to wait in between. Files that still fail are reported in the progress window.",

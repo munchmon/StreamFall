@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using StreamFall.Agent;
 using StreamFall.Core;
 using StreamFall.Core.Engines;
@@ -219,20 +220,36 @@ public sealed class EngineTests : IDisposable
         Assert.False(File.Exists(Path.Combine(Dst, "한글 파일.txt")));
     }
 
-    [Fact]
-    public async Task 큰_파일은_조각으로_나눠_보내도_내용이_같다()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task 큰_파일은_조각으로_나눠_보내도_내용이_같다(int pieces)
     {
         Directory.CreateDirectory(Src);
         // 조각 경계가 1MB 단위로 딱 떨어지지 않는 크기, 위치마다 다른 내용(조각이 엉뚱한 자리에 쓰이면 해시가 달라진다)
         var data = new byte[NativeEngine.PieceMin + 123_457];
         new Random(7).NextBytes(data);
-        File.WriteAllBytes(Path.Combine(Src, "큰파일.bin"), data);
+        var f = new FileItem(Path.Combine(Src, "큰파일.bin"), Path.Combine(_tmp, "사본.bin"), data.Length, default);
+        File.WriteAllBytes(f.Src, data);
 
-        var ctx = new JobContext();
-        var result = await JobRunner.RunAsync(Job(EngineKind.Native), new("", "", ""), ctx); // Verify = true 로 해시 비교
-        Assert.True(result.Ok, result.Summary);
-        Assert.Equal(data.Length, new FileInfo(Path.Combine(Dst, "큰파일.bin")).Length);
-        Assert.Equal(ctx.Progress.BytesTotal, ctx.Progress.BytesDone);
+        var written = new StrongBox<long>();
+        await NativeEngine.CopyBytesAsync(f, pieces, written, new JobContext());
+        Assert.Equal(data.Length, written.Value);
+        Assert.Equal(data.Length, new FileInfo(f.Dst).Length);
+        Assert.True(await NativeEngine.SameHashAsync(f.Src, f.Dst, default));
+    }
+
+    [Fact]
+    public void 큰_파일은_이_PC의_하드디스크가_아니면_조각으로_나눈다()
+    {
+        var local = Path.Combine(_tmp, "a.bin");
+        const string nas = @"\\nas\공유\a.bin";
+        static int Pieces(string src, string dst, long size) => NativeEngine.PiecesFor(new(src, dst, size, default));
+        Assert.Equal(Disk.IsHardDisk(local) ? 1 : 4, Pieces(local, local, NativeEngine.PieceMin));
+        Assert.Equal(4, Pieces(local, nas, NativeEngine.PieceMin));
+        Assert.Equal(4, Pieces(nas, local, NativeEngine.PieceMin));
+        Assert.Equal(1, Pieces(local, nas, NativeEngine.PieceMin - 1));
+        Assert.False(Disk.IsHardDisk(nas)); // 물어볼 수 없는 경로에서도 오류를 내지 않는다
     }
 
     [Fact]
@@ -340,6 +357,14 @@ public sealed class EngineTests : IDisposable
     [InlineData(3599, "약 1시간 남음")]
     [InlineData(5400, "약 1시간 30분 남음")]
     public void 남은_시간을_말로_바꾼다(double seconds, string expected) => Assert.Equal(expected, Text.Eta(seconds));
+
+    [Theory]
+    [InlineData(0.7, 90, true)]
+    [InlineData(0.7, 10, false)] // 아직 6초쯤 남았다
+    [InlineData(0.7, 0, false)] // 파일 확인 중이라 속도를 모른다
+    [InlineData(2, 100, false)] // 다 보냈는데 끝나지 않는다(해시 확인 등)
+    public void 곧_끝날_복사인지_어림한다(double seconds, long done, bool soon) =>
+        Assert.Equal(soon, new JobProgress { BytesDone = done, BytesTotal = 100 }.EndsSoon(seconds));
 
     [Fact]
     public void 설정_파일을_저장하고_다시_읽는다()

@@ -35,7 +35,7 @@ public sealed class NativeEngine : ICopyEngine
 
     internal static Task CopyAllAsync(IReadOnlyCollection<FileItem> files, CopyJob job, JobContext ctx)
     {
-        var local = OperatingSystem.IsWindows() && LocalCopy.IsLocal(job.Destination) && files.All(f => LocalCopy.IsLocal(f.Src));
+        var local = OperatingSystem.IsWindows() && !Disk.IsRemote(job.Destination) && files.All(f => !Disk.IsRemote(f.Src));
         if (local) // 복사하는 동안 스레드가 기다리므로, 풀이 천천히 늘어나기를 기다리지 않게 미리 늘려 둔다
         {
             ThreadPool.GetMinThreads(out var workers, out var io);
@@ -46,7 +46,7 @@ public sealed class NativeEngine : ICopyEngine
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, parallel), CancellationToken = ctx.Ct },
             (f, _) => CopyOneAsync(f, job, ctx, made, local));
         // 작은 파일은 왕복 대기가 대부분이라 동시 전송 수를 높이고,
-        // 큰 파일은 파일 안에서 조각으로 나눠 보내므로(CopyBytesAsync) 파일은 2개까지만 동시에 보낸다
+        // 큰 파일은 파일 안에서 조각으로 나눠 보낼 수 있으므로(PiecesFor) 파일은 2개까지만 동시에 보낸다
         return Task.WhenAll(
             Run(files.Where(f => f.Size < SmallLimit), job.Threads),
             Run(files.Where(f => f.Size >= SmallLimit), Math.Min(2, job.Threads)));
@@ -68,7 +68,7 @@ public sealed class NativeEngine : ICopyEngine
                 if (local && LocalCopy.Suits(f)) LocalCopy.Copy(f, written, ctx);
                 else
                 {
-                    await CopyBytesAsync(f, written, ctx);
+                    await CopyBytesAsync(f, PiecesFor(f), written, ctx);
                     // shortcut: 수정 시각만 보존한다. 읽기 전용/숨김 속성과 ACL이 필요해지면 robocopy 엔진을 쓴다.
                     File.SetLastWriteTimeUtc(f.Dst, f.MtimeUtc);
                 }
@@ -103,12 +103,22 @@ public sealed class NativeEngine : ICopyEngine
     public const long PieceMin = 64L << 20;
     const int Pieces = 4;
 
-    static async Task CopyBytesAsync(FileItem f, StrongBox<long> written, JobContext ctx)
+    /// <summary>
+    /// 이 PC의 드라이브끼리 복사할 때 하드디스크가 끼어 있으면 나누지 않는다. 헤드가 조각 사이를 오가느라 두 배 가까이 느려진다.
+    /// SSD는 나누는 쪽이 빠르다(다른 드라이브로 2GB 파일을 보내 잰 결과).
+    /// </summary>
+    internal static int PiecesFor(FileItem f)
+    {
+        if (f.Size < PieceMin) return 1;
+        if (Disk.IsRemote(f.Src) || Disk.IsRemote(f.Dst)) return Pieces;
+        return Disk.IsHardDisk(f.Src) || Disk.IsHardDisk(f.Dst) ? 1 : Pieces;
+    }
+
+    internal static async Task CopyBytesAsync(FileItem f, int pieces, StrongBox<long> written, JobContext ctx)
     {
         // 원본을 먼저 열어 둔다. 못 열면(사용 중 등) 대상 파일을 만들기 전에 실패해서 빈 파일이 남지 않는다
         await using var probe = new FileStream(f.Src, FileMode.Open, FileAccess.Read, FileShare.Read, 1);
         var size = probe.Length;
-        var pieces = size >= PieceMin ? Pieces : 1;
         await using (var dst = new FileStream(f.Dst, FileMode.Create, FileAccess.Write, FileShare.Write, 1))
             if (pieces > 1) dst.SetLength(size); // 조각들이 각자 제 위치에 쓸 수 있게 크기를 먼저 잡는다
         var step = (size + pieces - 1) / pieces;

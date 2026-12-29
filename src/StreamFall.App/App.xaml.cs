@@ -116,7 +116,10 @@ public partial class App : Application
         while (true)
         {
             var copy = vm.RunAsync();
-            if (await Task.WhenAny(copy, Task.Delay(700)) != copy) Popup();
+            await Task.WhenAny(copy, Task.Delay(700));
+            // 창을 만드는 0.5초 동안은 복사가 끝나도 프로그램을 닫지 못하므로, 곧 끝날 복사에는 띄우지 않는다
+            while (!copy.IsCompleted && vm.EndsSoon) await Task.WhenAny(copy, Task.Delay(100));
+            if (!copy.IsCompleted) Popup();
             await copy;
             if (vm.Done || vm.Stopped) { Updates.StartIfDue(); Shutdown(); return; }
 

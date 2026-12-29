@@ -71,6 +71,7 @@ public partial class MainViewModel : ObservableObject
     public string[] EngineNames { get; } = [T("자동 (권장)"), "robocopy", T("자체 병렬 복사"), T("NAS 가속")];
     /// <summary>사용자가 중지를 눌러 끝났다.</summary>
     public bool Stopped => _cts?.IsCancellationRequested == true;
+    public bool EndsSoon => _ctx?.Progress.EndsSoon(_clock.Elapsed.TotalSeconds) == true;
 
     // ---- 붙여넣기 진행 팝업 ----
     double _peak;

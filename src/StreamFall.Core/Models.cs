@@ -36,6 +36,13 @@ public sealed class JobProgress
     int _failureCount;
     public int FailureCount => _failureCount;
 
+    /// <summary>지금까지의 속도로 1초 안에 끝날 것 같은가. 2초가 지나면 어림이 틀린 것으로 보고 false.</summary>
+    public bool EndsSoon(double seconds)
+    {
+        long done = Interlocked.Read(ref BytesDone), total = Interlocked.Read(ref BytesTotal);
+        return seconds < 2 && done > 0 && seconds * (total - done) / done < 1;
+    }
+
     public void Fail(string path, string reason)
     {
         Interlocked.Increment(ref _failureCount);

@@ -14,7 +14,7 @@ Press `Ctrl+C` as usual, then **right-click → Paste with StreamFall** in the d
 <img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 small files, StreamFall 2.2 s, Explorer 8.7 s. 300 photo-sized files, 1.7 s and 1.2 s. One 3 GB file, 5.2 s and 4.7 s">
 
 Folders with many small files (documents, source code, websites) copied **about 3 to 4 times faster** than with Explorer.
-For larger files such as photos and videos copied **within the same drive**, it is not faster than Explorer: the copy speed is similar, and it finished about 0.5 s later, mostly because the program has to start.
+For larger files such as photos and videos, it is not faster than Explorer: the copy speed is similar, and it finished about 0.5 s later, mostly because the program has to start.
 
 <details>
 <summary>How this was measured</summary>
@@ -24,7 +24,8 @@ For larger files such as photos and videos copied **within the same drive**, it 
 - Median of 5 alternating runs, each started after pending disk writes had finished. StreamFall's times include starting and closing the program (about 0.4 s)
 - Small files were measured in two sessions, giving 2.9 and 4.0 times. The chart shows the second
 - Results for the 3 GB file varied widely (Explorer 4.2–10.4 s, StreamFall 4.5–11.8 s)
-- Measured with a development build of 0.3.1 and default settings. Results depend on the disk and the files; copying to another drive or over a network, hard disks and USB drives have not been measured yet
+- Measured with a development build of 0.3.1 and default settings. Results depend on the disk and the files; network folders and USB drives have not been measured yet
+- On another PC with a development build, Explorer was also faster when copying one 2 GB file to a different drive: StreamFall 1.0 s and Explorer 0.6 s to an SSD, 9.8 s and 8.7 s to a hard disk
 
 </details>
 

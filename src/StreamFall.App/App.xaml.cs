@@ -102,7 +102,7 @@ public partial class App : Application
             return;
         }
 
-        // 단축키, 우클릭 메뉴(--paste-to), '보내기'(--dst와 파일 경로)는 바로 복사하고, 금방 끝나지 않을 때만 진행 팝업을 띄운다.
+        // 단축키, 우클릭 메뉴(--paste-to), --dst와 파일 경로는 바로 복사하고, 금방 끝나지 않을 때만 진행 팝업을 띄운다.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         if (!vm.ApplyArgs(e.Args)) { Shutdown(); return; }
         PasteWindow? popup = null;

@@ -432,12 +432,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private bool _menuOn;
     [ObservableProperty] private string _menuStatus = "";
-    [ObservableProperty] private string _sendToTitle = "";
-    [ObservableProperty] private string _sendToNames = "";
 
-    static string SendToDir => Environment.GetFolderPath(Environment.SpecialFolder.SendTo);
-
-    /// <summary>우클릭 메뉴와 보내기 메뉴의 실제 등록 상태를 다시 읽는다. 설정 창이 앞에 올 때마다 불린다.</summary>
+    /// <summary>우클릭 메뉴의 실제 등록 상태를 다시 읽는다. 설정 창이 앞에 올 때마다 불린다.</summary>
     public void Refresh()
     {
         if (!ToggleMenuCommand.IsRunning)
@@ -446,9 +442,6 @@ public partial class MainViewModel : ObservableObject
             MenuOn = exe != null;
             MenuStatus = exe is null ? T("등록되지 않음") : exe.Equals(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) ? T("등록됨") : T("등록됨 (다른 폴더의 StreamFall)");
         }
-        var names = Directory.GetFiles(SendToDir, "StreamFall - *.lnk").Select(Path.GetFileNameWithoutExtension).ToList();
-        SendToTitle = F($"보내기 항목 {names.Count}개");
-        SendToNames = names.Count > 0 ? string.Join(", ", names) : T("자주 보내는 폴더를 추가하세요");
     }
 
     [RelayCommand]
@@ -497,23 +490,4 @@ public partial class MainViewModel : ObservableObject
         ShowHotkey();
         Notice = had ? T("단축키를 삭제했습니다.") : "";
     }
-
-    [RelayCommand]
-    void AddSendTo()
-    {
-        if (PickFolder() is not { } dst) return;
-        var name = Path.GetFileName(dst.TrimEnd('\\'));
-        if (name.Length == 0) name = dst.Replace(":", "").Replace("\\", "");
-        // .lnk를 만드는 가장 짧은 방법이 Windows 기본 COM 개체(WScript.Shell)다
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
-        var shortcut = shell.CreateShortcut(Path.Combine(SendToDir, $"StreamFall - {name}.lnk"));
-        shortcut.TargetPath = Environment.ProcessPath!;
-        // 경로가 \로 끝나면 닫는 따옴표가 이스케이프되므로 \를 하나 더 붙인다
-        shortcut.Arguments = $"--dst \"{dst}{(dst.EndsWith('\\') ? "\\" : "")}\"";
-        shortcut.Save();
-        Refresh();
-    }
-
-    [RelayCommand]
-    void OpenSendTo() => Process.Start(new ProcessStartInfo(SendToDir) { UseShellExecute = true });
 }

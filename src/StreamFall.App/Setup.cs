@@ -26,6 +26,7 @@ static class Setup
         if (command == "--uninstall")
         {
             Hotkey.Set(null);
+            // 0.3.1까지 있던 보내기 메뉴의 바로가기
             foreach (var lnk in Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "StreamFall - *.lnk")) File.Delete(lnk);
             var error = await ExplorerMenu.UnregisterAsync() ?? await ExplorerMenu.UntrustAsync();
             if (error != null) Warn(F($"우클릭 메뉴를 모두 지우지 못했습니다.\n{error}"));

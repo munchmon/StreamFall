@@ -248,20 +248,6 @@
                             <TextBlock Text="{Binding AgentResult}" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                         </DockPanel></Border>
                     </StackPanel></Border>
-                    <Border Style="{StaticResource Card}"><StackPanel>
-                        <Border Style="{StaticResource Row}" ToolTip="{local:Tr Text={StaticResource TipSendTo}}"><DockPanel>
-                            <TextBlock Text="&#xE724;" Style="{StaticResource Icon}" />
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                                <Button Content="{local:Tr '추가'}" Command="{Binding AddSendToCommand}" Style="{StaticResource Btn}" />
-                                <Button Content="{local:Tr '관리'}" Margin="6,0,0,0" Command="{Binding OpenSendToCommand}"
-                                        ToolTip="{local:Tr '항목이 들어 있는 폴더를 엽니다. \'StreamFall - …\' 바로가기를 지우면 메뉴에서 사라집니다.'}" Style="{StaticResource Btn}" />
-                            </StackPanel>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding SendToTitle}" Style="{StaticResource Head}" />
-                                <TextBlock Text="{Binding SendToNames}" Style="{StaticResource Sub}" />
-                            </StackPanel>
-                        </DockPanel></Border>
-                    </StackPanel></Border>
                 </StackPanel>
             </TabItem>
         </TabControl>

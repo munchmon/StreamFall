@@ -35,7 +35,7 @@ When each file is large, such as photos and videos, Explorer was slightly faster
 
 ## Why you'll like it
 
-- **Works the way you already do:** start from the right-click menu, a hotkey, or the "Send to" menu. No app to open first
+- **Works the way you already do:** start from the right-click menu or a hotkey. No app to open first
 - **Picks up where it left off:** if a copy is interrupted, paste again and only the remaining files are copied
 - **Your originals are safe:** it only copies. It has no feature that deletes source or destination files
 - **Clear about problems:** if a file could not be copied, it tells you why and lets you retry just those files

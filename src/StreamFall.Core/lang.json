@@ -179,21 +179,6 @@
     "入力した値を保存し、NAS に接続できるか確認します。",
     "保存输入的内容，并检查能否连接到 NAS。"
   ],
-  "추가": [
-    "Add",
-    "追加",
-    "添加"
-  ],
-  "관리": [
-    "Manage",
-    "管理",
-    "管理"
-  ],
-  "항목이 들어 있는 폴더를 엽니다. 'StreamFall - …' 바로가기를 지우면 메뉴에서 사라집니다.": [
-    "Opens the folder that holds the items. Delete a 'StreamFall - …' shortcut to remove it from the menu.",
-    "項目が入っているフォルダーを開きます。'StreamFall - …' のショートカットを削除するとメニューから消えます。",
-    "打开存放这些项目的文件夹。删除“StreamFall - …”快捷方式后，它会从菜单中消失。"
-  ],
   "메일 보내기": [
     "Send an email",
     "メールを送る",
@@ -238,11 +223,6 @@
     "Click this box and press the keys you want (for example Ctrl+Alt+V) to set them right away. Esc cancels; Delete or Backspace removes the hotkey.\nCopy files in Explorer (Ctrl+C), open the destination folder and press the hotkey. Copying to that folder starts right away and a small window shows the progress.\nIt works only while Explorer or the desktop is in front, so the same keys keep working in other programs.\nWhile a hotkey is set, StreamFall starts with Windows, without a window, and waits for the keys.",
     "この欄をクリックし、使いたいキーをそのまま押すと(例: Ctrl+Alt+V)すぐに登録されます。Esc はキャンセル、Delete または Backspace はショートカットキーの削除です。\nエクスプローラーでファイルをコピー(Ctrl+C)し、コピー先のフォルダーを開いてこのキーを押すと、すぐにそのフォルダーへコピーし、進行状況を小さなウィンドウで表示します。\nエクスプローラーかデスクトップが前面にあるときだけ動作するので、ほかのプログラムの同じキーはそのまま使えます。\n登録すると、Windows の起動時に StreamFall がウィンドウなしで起動し、キーを待ちます。",
     "点击此处并直接按下想用的按键(例如 Ctrl+Alt+V)即可立即注册。Esc 取消，Delete 或 Backspace 删除快捷键。\n在资源管理器中复制文件(Ctrl+C)后，打开目标文件夹并按下此快捷键，即可立即复制到该文件夹，并用小窗口显示进度。\n仅当资源管理器或桌面位于最前面时有效，因此其他程序中相同的快捷键不受影响。\n注册后，StreamFall 会随 Windows 启动，在无窗口状态下等待按键。"
-  ],
-  "자주 보내는 폴더를 탐색기의 '보내기' 메뉴에 올립니다.\n파일을 우클릭 → 보내기 → 'StreamFall - 폴더이름'을 고르면 그 폴더로 바로 복사합니다.\nWindows 11에서는 우클릭 후 '추가 옵션 표시' → '보내기' 안에 있습니다.": [
-    "Adds a folder you often use to Explorer's 'Send to' menu.\nRight-click files → Send to → 'StreamFall - folder name' to copy them straight to that folder.\nOn Windows 11, it is under right-click → 'Show more options' → 'Send to'.",
-    "よく使うフォルダーをエクスプローラーの「送る」メニューに追加します。\nファイルを右クリック → 送る →「StreamFall - フォルダー名」を選ぶと、そのフォルダーへすぐにコピーします。\nWindows 11 では、右クリック →「その他のオプションを確認」→「送る」の中にあります。",
-    "将常用文件夹添加到资源管理器的“发送到”菜单。\n右键点击文件 → 发送到 →“StreamFall - 文件夹名”，即可直接复制到该文件夹。\n在 Windows 11 上，位于右键 →“显示更多选项”→“发送到”中。"
   ],
   "동시에 보내는 파일 수입니다. 작은 파일이 많으면 높일수록 빨라지고(16~32 권장), 큰 파일은 이 값과 상관없이 2개씩, 64MB 이상이면 파일마다 4조각으로 나눠 보냅니다. 같은 드라이브 안이거나 PC에 연결된 하드디스크면 나누지 않습니다.": [
     "How many files are sent at the same time. With many small files, higher is faster (16–32 recommended). Large files are always sent two at a time, and files of 64 MB or more are split into 4 parts, except within the same drive or with a hard disk in this PC.",
@@ -523,16 +503,6 @@
     "Registered (StreamFall in another folder)",
     "登録済み(別のフォルダーの StreamFall)",
     "已注册(其他文件夹中的 StreamFall)"
-  ],
-  "보내기 항목 {0}개": [
-    "'Send to' items: {0}",
-    "「送る」の項目 {0} 個",
-    "“发送到”项目 {0} 个"
-  ],
-  "자주 보내는 폴더를 추가하세요": [
-    "Add folders you often send to",
-    "よく使うフォルダーを追加してください",
-    "请添加常用文件夹"
   ],
   "해제하는 중…": [
     "Removing…",

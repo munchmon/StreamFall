@@ -5,7 +5,7 @@ namespace StreamFall.Core;
 
 /// <summary>
 /// 익명 의견 보내기. 글만 보내고 버전, 기기, 설정은 붙이지 않는다.
-/// 받는 서버는 CoMem과 함께 쓰며(02__CoMem/server/feedback) 글과 받은 시각만 저장한다. 어느 앱의 의견인지 알 수 있게 앞에 [StreamFall]을 붙인다.
+/// 받는 서버는 CoMem(같은 개발자의 앱)과 함께 쓰며 글과 받은 시각만 저장한다. 어느 앱의 의견인지 알 수 있게 앞에 [StreamFall]을 붙인다.
 /// </summary>
 public static class Feedback
 {

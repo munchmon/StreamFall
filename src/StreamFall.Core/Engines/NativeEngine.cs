@@ -35,10 +35,16 @@ public sealed class NativeEngine : ICopyEngine
 
     internal static Task CopyAllAsync(IReadOnlyCollection<FileItem> files, CopyJob job, JobContext ctx)
     {
+        var local = OperatingSystem.IsWindows() && LocalCopy.IsLocal(job.Destination) && files.All(f => LocalCopy.IsLocal(f.Src));
+        if (local) // 복사하는 동안 스레드가 기다리므로, 풀이 천천히 늘어나기를 기다리지 않게 미리 늘려 둔다
+        {
+            ThreadPool.GetMinThreads(out var workers, out var io);
+            ThreadPool.SetMinThreads(Math.Max(workers, job.Threads + 4), io);
+        }
         var made = new ConcurrentDictionary<string, Lazy<bool>>(StringComparer.OrdinalIgnoreCase);
         Task Run(IEnumerable<FileItem> part, int parallel) => Parallel.ForEachAsync(part,
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, parallel), CancellationToken = ctx.Ct },
-            (f, _) => CopyOneAsync(f, job, ctx, made));
+            (f, _) => CopyOneAsync(f, job, ctx, made, local));
         // 작은 파일은 왕복 대기가 대부분이라 동시 전송 수를 높이고,
         // 큰 파일은 파일 안에서 조각으로 나눠 보내므로(CopyBytesAsync) 파일은 2개까지만 동시에 보낸다
         return Task.WhenAll(
@@ -46,7 +52,7 @@ public sealed class NativeEngine : ICopyEngine
             Run(files.Where(f => f.Size >= SmallLimit), Math.Min(2, job.Threads)));
     }
 
-    static async ValueTask CopyOneAsync(FileItem f, CopyJob job, JobContext ctx, ConcurrentDictionary<string, Lazy<bool>> made)
+    static async ValueTask CopyOneAsync(FileItem f, CopyJob job, JobContext ctx, ConcurrentDictionary<string, Lazy<bool>> made, bool local)
     {
         var p = ctx.Progress;
         for (var attempt = 0; ; attempt++)
@@ -59,10 +65,13 @@ public sealed class NativeEngine : ICopyEngine
                 var dir = Path.GetDirectoryName(f.Dst)!;
                 // 폴더당 한 번만 만들되, 다른 스레드는 생성이 끝날 때까지 기다려야 한다(먼저 쓰면 경로 없음 오류)
                 _ = made.GetOrAdd(dir, d => new Lazy<bool>(() => Directory.CreateDirectory(d).Exists, LazyThreadSafetyMode.PublicationOnly)).Value;
-                await CopyBytesAsync(f, written, ctx);
-
-                // shortcut: 수정 시각만 보존한다. 읽기 전용/숨김 속성과 ACL이 필요해지면 robocopy 엔진을 쓴다.
-                File.SetLastWriteTimeUtc(f.Dst, f.MtimeUtc);
+                if (local) LocalCopy.Copy(f, written, ctx);
+                else
+                {
+                    await CopyBytesAsync(f, written, ctx);
+                    // shortcut: 수정 시각만 보존한다. 읽기 전용/숨김 속성과 ACL이 필요해지면 robocopy 엔진을 쓴다.
+                    File.SetLastWriteTimeUtc(f.Dst, f.MtimeUtc);
+                }
                 if (job.Verify && !await SameHashAsync(f.Src, f.Dst, ctx.Ct)) throw new IOException(T("복사 후 해시가 다릅니다."));
                 Interlocked.Add(ref p.BytesDone, f.Size - written.Value); // 검색 뒤 크기가 바뀐 파일 보정
                 Interlocked.Increment(ref p.FilesDone);

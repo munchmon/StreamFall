@@ -2,8 +2,44 @@
 
 [한국어](README.md) · **English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-A Windows app that copies files from your PC to a NAS, fast. It shines with **lots of small files**, sending many at once.
-Copy files in Explorer with `Ctrl+C`, then right-click inside the destination folder and choose **Paste with StreamFall**.
+A Windows app that copies files fast. It shines with **lots of small files**, copying many at once.
+Press `Ctrl+C` as usual, then **right-click → Paste with StreamFall** in the destination folder.
+
+<img src="docs/images/en/paste.png" width="850" alt="Copy files with Ctrl+C in Explorer, choose Paste with StreamFall from the right-click menu, and copying starts right away">
+
+<sub>Illustration. The items in the actual menu differ from PC to PC.</sub>
+
+## How fast is it?
+
+<img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 small files, StreamFall 2.4 s, Explorer 6.9 s. 300 photo-sized files, both 0.9 s. One 3 GB file, 6.5 s and 6.0 s">
+
+Folders with many small files (documents, source code, websites) copied **about 2.9 times faster** than with Explorer. With a few large files there is almost no difference.
+
+<details>
+<summary>How this was measured</summary>
+
+- Copying within one NVMe SSD on Windows 11, Ryzen 5 PRO 6650H, with Windows Security real-time scanning on
+- The Explorer figures come from calling the Windows shell copy function (with its progress window) from a script. Source files were read once beforehand, so they were cached in memory
+- Median of 5 alternating runs. StreamFall's times include starting the program (about 0.5 s)
+- Results for the 3 GB file varied widely (Explorer 1.8–8.3 s, StreamFall 2.3–6.8 s)
+- Measured with a development build of 0.3.1 and default settings. Results depend on the disk and the files; hard disks and USB drives were not measured
+
+</details>
+
+## Features
+
+- **Right from Explorer:** start from the context menu, a hotkey, or the "Send to" menu. There is no main window to manage
+- **Resumable:** files with the same size and modified time are skipped, so pasting again after an interruption copies only what is left
+- **Never deletes:** it only copies. It has no feature that deletes source or destination files
+- **Clear failures:** if a file could not be copied, the window stays open, tells you why, and lets you retry just those files
+- **Optional verification:** re-reads the copied files and compares them with the originals
+- **Four languages:** English, Korean, Japanese and Simplified Chinese. It follows your Windows language at first, and you can change it in the settings
+
+> If the destination has a file with the same name but different content, it is **overwritten without asking**.
+
+## Progress window
+
+The water level is the progress; the width of the stream is the speed. Quick copies show no window at all, and the window closes itself when the copy is done.
 
 <p>
   <img src="docs/images/en/progress-1.png" width="250" alt="Copy progress 35%">
@@ -11,18 +47,7 @@ Copy files in Explorer with `Ctrl+C`, then right-click inside the destination fo
   <img src="docs/images/en/progress-3.png" width="250" alt="Copy progress 70%">
 </p>
 
-The water level is the progress; the width of the stream is the speed. Quick copies show no window at all, and the window closes itself when the copy is done.
-
-## Features
-
-- **Right from Explorer:** start from the context menu, a hotkey, or the "Send to" menu. There is no main window to manage
-- **Resumable:** files with the same size and modified time are skipped, so pasting again after an interruption sends only what is left
-- **Never deletes:** it only copies. Nothing in the source or destination is ever removed
-- **Clear failures:** if a file could not be sent, the window stays open, tells you why, and lets you retry just those files
-- **Four languages:** English, Korean, Japanese and Simplified Chinese. It follows your Windows language at first, and you can change it in the settings
-- **Optional verification:** re-reads the copied files and compares them with the originals
-
-> If the destination has a file with the same name but different content, it is **overwritten without asking**.
+Hover over the window for a pause button. Closing it stops the copy.
 
 ## Install
 
@@ -37,25 +62,13 @@ Download `StreamFall-Setup-<version>.exe` from [Releases](../../releases/latest)
 1. Copy files or folders in Explorer (`Ctrl+C`)
 2. Right-click an empty area of the destination folder and choose **Paste with StreamFall**, or press the hotkey you set in the settings
 
-Hover over the progress window for a pause button. Closing the window stops the copy.
+Start StreamFall from the Start menu to open the settings.
 
-<p>
-  <img src="docs/images/en/settings.png" width="330" alt="Settings: General">
-  <img src="docs/images/en/settings-nas.png" width="330" alt="Settings: NAS">
-</p>
+<img src="docs/images/en/settings.png" width="330" alt="Settings: General">
 
-## Copy engines
+## Copying to a NAS (optional)
 
-| Engine | How it works | Setup on the NAS |
-|---|---|---|
-| Auto (recommended) | Uses NAS boost when available, otherwise parallel copy | |
-| Parallel copy | Sends many small files at once; splits files of 64 MB or more into 4 parts | None |
-| NAS boost | Packs small files into one stream for a receiver on the NAS | Docker |
-| robocopy | Runs the copy tool built into Windows | None |
-
-## NAS boost (optional)
-
-Only for a NAS that can run Docker. Copying works without it.
+Copying to network folders just works. If your NAS can run Docker, you can also use **NAS boost**, which packs small files into one stream.
 
 1. Choose the NAS folder that will receive files, and copy the whole `%LocalAppData%\Programs\StreamFall\nas-agent` folder into it
 2. In the copied `nas-agent/compose.yml`, change `STREAMFALL_TOKEN` to a password that is hard to guess. The **Create** button in the settings generates a safe one
@@ -64,9 +77,11 @@ Only for a NAS that can run Docker. Copying works without it.
 
 > Traffic is not encrypted. Use it only on your home network or inside a VPN such as Tailscale, and **never expose port 8722 to the internet**.
 
+<img src="docs/images/en/settings-nas.png" width="330" alt="Settings: NAS">
+
 ## Privacy
 
-Your files go only from your PC to the destination folder (the NAS). Besides that, the app uses the internet in just two cases:
+Your files are copied only to the folder you choose. The app uses the internet in just two cases:
 
 - **Update checks:** it contacts GitHub when you open the settings and, if automatic updates are on, once every 6 hours
 - **Feedback:** only when you send it. Just the text you wrote is sent, anonymously

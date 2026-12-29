@@ -1,14 +1,14 @@
-# StreamFall NAS 에이전트. ★1 토큰만 고친 뒤 NAS의 Docker 앱에서 프로젝트로 실행한다.
-# 파일은 "프로젝트 폴더"(Docker 앱에서 프로젝트를 만들 때 고른 저장 경로, 이 compose가 저장되는 곳)에 받는다.
-# nas-agent 폴더도 그 프로젝트 폴더 안에 올려 둔다. 에이전트가 그 안에서 스스로 찾아 실행한다.
+# StreamFall NAS 에이전트. ★1 토큰만 고친 뒤 NAS의 Docker 앱에서 프로젝트로 실행합니다.
+# 파일은 "프로젝트 폴더"(Docker 앱에서 프로젝트를 만들 때 고른 저장 경로, 이 compose가 저장되는 곳)에 받습니다.
+# nas-agent 폴더도 그 프로젝트 폴더 안에 올려 둡니다. 에이전트가 그 안에서 스스로 찾아 실행합니다.
 services:
   streamfall-agent:
     image: mcr.microsoft.com/dotnet/aspnet:10.0
     container_name: streamfall-agent
     restart: unless-stopped
-    # 받을 폴더 안에서 nas-agent/app/StreamFall.Agent.dll을 찾아 실행한다.
-    # 못 찾으면 재시작을 반복하지 않고, 받을 폴더에 실제로 보이는 내용을 로그에 남긴 뒤 멈춰 있는다.
-    # (compose는 $를 변수로 읽으므로 셸의 $는 $$로 적는다)
+    # 받을 폴더 안에서 nas-agent/app/StreamFall.Agent.dll을 찾아 실행합니다.
+    # 못 찾으면 재시작을 반복하지 않고, 받을 폴더에 실제로 보이는 내용을 로그에 남긴 뒤 멈춰 있습니다.
+    # (compose는 $를 변수로 읽으므로 셸의 $는 $$로 적습니다)
     entrypoint:
       - sh
       - -c
@@ -22,14 +22,14 @@ services:
     ports:
       - "8722:8722"
     environment:
-      # ★1 비밀번호(8자 이상). PC 앱의 "에이전트 토큰" 칸에 똑같이 넣는다.
+      # ★1 비밀번호(8자 이상). PC 앱의 "에이전트 토큰" 칸에 똑같이 넣습니다.
       STREAMFALL_TOKEN: "여기에_토큰을_적으세요"
     volumes:
       - type: bind
-        # 받을 폴더. "." 은 프로젝트 폴더(이 compose가 있는 폴더)다. 보통은 그대로 둔다.
-        # 다른 폴더에 받고 싶을 때만 NAS 안의 전체 경로로 바꾼다.
+        # 받을 폴더. "." 은 프로젝트 폴더(이 compose가 있는 폴더)입니다. 보통은 그대로 둡니다.
+        # 다른 폴더에 받고 싶을 때만 NAS 안의 전체 경로로 바꿉니다.
         source: .
         target: /data
-        # 경로가 틀렸을 때 빈 폴더를 새로 만들어 엉뚱한 곳에 파일을 받지 않고, 배포 단계에서 바로 오류를 낸다
+        # 경로가 틀렸을 때 빈 폴더를 새로 만들어 엉뚱한 곳에 파일을 받지 않고, 배포 단계에서 바로 오류를 냅니다
         bind:
           create_host_path: false

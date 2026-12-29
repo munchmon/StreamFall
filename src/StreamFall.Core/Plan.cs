@@ -67,7 +67,7 @@ public static class Plan
         var listings = new Dictionary<string, Dictionary<string, (long Size, DateTime Mtime)>?>(StringComparer.OrdinalIgnoreCase);
         var skipped = 0;
         // shortcut: 숨김/시스템 파일도 포함하고 정션도 따라간다(robocopy 기본과 동일). 정션 순환이 문제가 되면 ReparsePoint 제외 추가.
-        var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
+        var opts = new EnumerationOptions { IgnoreInaccessible = false, AttributesToSkip = 0 };
 
         void Add(FileInfo f, string dst)
         {
@@ -97,13 +97,26 @@ public static class Plan
             }
             var root = new DirectoryInfo(leg.SrcDir);
             dirs.Add(leg.DstDir); // 고른 폴더가 비어 있어도 대상에 폴더는 만든다
-            foreach (var e in root.EnumerateFileSystemInfos("*", opts))
+            var folders = new Stack<(DirectoryInfo Src, string Dst)>([(root, leg.DstDir)]);
+            while (folders.TryPop(out var at))
             {
-                ctx.Ct.ThrowIfCancellationRequested();
-                var dst = Path.Combine(leg.DstDir, Path.GetRelativePath(root.FullName, e.FullName));
-                nonEmpty.Add(Path.GetDirectoryName(dst)!);
-                if (e is FileInfo f) Add(f, dst);
-                else dirs.Add(dst);
+                try
+                {
+                    foreach (var e in at.Src.EnumerateFileSystemInfos("*", opts))
+                    {
+                        ctx.Ct.ThrowIfCancellationRequested();
+                        var dst = Path.Combine(at.Dst, e.Name);
+                        nonEmpty.Add(at.Dst);
+                        if (e is FileInfo f) { Add(f, dst); continue; }
+                        dirs.Add(dst);
+                        folders.Push(((DirectoryInfo)e, dst));
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // 못 읽은 폴더를 말없이 빠뜨리지 않는다. 다만 Windows가 막아 둔 옛 이름 연결('My Music' 등)은 실제 폴더가 아니므로 넘어간다
+                    if (at.Src == root || !at.Src.Attributes.HasFlag(FileAttributes.ReparsePoint)) ctx.Progress.Fail(at.Src.FullName, Text.Reason(e));
+                }
             }
         }
 
@@ -119,9 +132,12 @@ public static class Plan
         try
         {
             var d = new DirectoryInfo(dir);
-            return d.Exists
-                ? d.EnumerateFiles().ToDictionary(f => f.Name, f => (f.Length, f.LastWriteTimeUtc), StringComparer.OrdinalIgnoreCase)
-                : null;
+            if (!d.Exists) return null;
+            var found = new Dictionary<string, (long, DateTime)>(StringComparer.OrdinalIgnoreCase);
+            // NAS에는 대소문자만 다른 이름이 함께 있을 수 있다. 어느 쪽에 쓰일지 모르므로 그런 이름은 건너뛰지 않고 다시 보낸다
+            foreach (var f in d.EnumerateFiles())
+                if (!found.TryAdd(f.Name, (f.Length, f.LastWriteTimeUtc))) found[f.Name] = (-1, default);
+            return found;
         }
         catch (IOException) { return null; }
         catch (UnauthorizedAccessException) { return null; }

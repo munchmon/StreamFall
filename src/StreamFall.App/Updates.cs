@@ -13,7 +13,7 @@ static class Updates
 {
     public const string Arg = "--update";
     /// <summary>새 버전이 올라가는 GitHub 저장소. 올리기는 tools/release.ps1</summary>
-    public const string Releases = "https://github.com/munchmon/StreamFall-releases/releases";
+    public const string Releases = "https://github.com/munchmon/StreamFall/releases";
     // 짝이 되는 개인 키는 배포하는 PC의 %USERPROFILE%\.streamfall\update-key.pem. 바꾸면 이미 설치된 앱은 더 업데이트되지 않는다
     const string PublicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEuPEjaRisBJYMGqRiW2H9+BNe03Se6D8tqqX9l7rHB1hbm/7zK6PLw5dWCiAHeDx+zT5UBOMxm2GM0ixHoqJ1rQ==";
     static readonly TimeSpan Every = TimeSpan.FromHours(6);

@@ -86,6 +86,7 @@ NAS에서 빌드하지 않는다. PC에서 만든 `publish\nas-agent` 폴더를 
 ## 자동 업데이트
 
 새 버전은 [GitHub Releases](../../../releases)에 올린다.
+0.3.0은 저장소의 옛 이름(`StreamFall-releases`)으로 확인하고 GitHub가 새 주소로 넘겨 준다. 옛 이름으로 저장소를 새로 만들면 끊기니 만들지 않는다.
 
 - 확인: 설정 창을 열 때, 그리고 6시간에 한 번(단축키 상주 프로세스 또는 복사가 끝났을 때 `StreamFall.exe --update`를 창 없이 띄운다)
 - 설치: "자동 업데이트"가 켜져 있으면 창이나 복사가 없을 때 조용히 설치한다. "설치" 버튼을 누르면 바로 설치하고 설정 창을 다시 연다
@@ -95,7 +96,8 @@ NAS에서 빌드하지 않는다. PC에서 만든 `publish\nas-agent` 폴더를 
 ### 배포
 
 1. `StreamFall.App.csproj`의 `Version`을 올린다
-2. 설치된 모든 PC가 이 버전으로 바뀌므로 테스트한 뒤 실행한다
+2. 커밋하고 `git push` 한다
+3. 설치된 모든 PC가 이 버전으로 바뀌므로 테스트한 뒤 실행한다
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\release.ps1

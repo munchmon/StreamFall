@@ -1,0 +1,40 @@
+<Window x:Class="StreamFall.App.PasteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StreamFall.App"
+        Title="{Binding PopupTitle}" Icon="streamfall.ico"
+        SizeToContent="WidthAndHeight" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+    <!-- 단축키나 우클릭 메뉴로 붙여넣을 때 뜨는 진행 팝업. 문제없이 끝나면 저절로 닫힌다 -->
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo ProgressState="{Binding TaskbarState}" ProgressValue="{Binding TaskbarValue}" />
+    </Window.TaskbarItemInfo>
+    <Grid Width="368" Height="345">
+        <Grid x:Name="Progress">
+            <local:WaterView x:Name="Water" ToolTip="{Binding JobText}" />
+            <!-- 그림은 WaterView가 그리고, 이 버튼은 누르는 자리만 맡는다(가운데 아래 64px) -->
+            <Button x:Name="PauseButton" Command="{Binding PauseCommand}" Width="64" Height="64" VerticalAlignment="Top" Margin="0,255,0,0"
+                    HorizontalAlignment="Center" Cursor="Hand" ToolTip="{Binding PauseText}" AutomationProperties.Name="{Binding PauseText}" FocusVisualStyle="{x:Null}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button"><Border Background="Transparent" /></ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+
+        <!-- 못 보낸 파일이 있을 때는 창을 닫지 않고 이유를 보여 준다. 그냥 닫히면 다 복사된 줄 안다 -->
+        <Grid x:Name="Failure" Background="#185FA5" Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center" Margin="24,0,24,48">
+                <TextBlock Text="{Binding FailTitle}" FontSize="32" FontWeight="SemiBold" TextAlignment="Center" Foreground="#E6F1FB" />
+                <!-- 줄바꿈 없이 넘치면 …로 줄이고, 전체 글은 마우스를 올리면 보인다 -->
+                <TextBlock Text="{Binding FailDetail}" FontSize="14" LineHeight="24" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,12,0,0"
+                           Foreground="#E6F1FB" ToolTip="{Binding FailDetail}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28">
+                <Button x:Name="RetryButton" Content="다시 시도" Width="104" Background="#E6F1FB" Foreground="#0C447C" BorderThickness="0" Click="Retry_Click"
+                        ToolTip="이미 복사한 파일은 건너뛰고 못 보낸 파일만 다시 보냅니다." />
+                <Button Content="자세히" Width="104" Margin="8,0,0,0" Background="Transparent" Foreground="#E6F1FB" BorderThickness="0" Click="Details_Click" Visibility="{Binding HasLog, Converter={StaticResource Vis}}"
+                        ToolTip="복사 기록을 열어 실패한 파일을 모두 보여 줍니다." />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

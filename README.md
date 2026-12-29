@@ -1,0 +1,112 @@
+# StreamFall
+
+PC → NAS 파일 복사 프로그램 (Windows). 엔진 세 가지를 골라 쓸 수 있다.
+
+| 엔진 | 방식 | NAS 설치 |
+|---|---|---|
+| robocopy | robocopy 실행 + 출력 해석 | 불필요 |
+| 자체 병렬 복사 | 작은 파일은 동시 전송 수만큼, 큰 파일(16MB 이상)은 2개씩 복사 | 불필요 |
+| NAS 가속 | 작은 파일을 tar 스트림으로 묶어 에이전트로 전송, 큰 파일은 SMB 직접 복사 | Docker 컨테이너 1개 |
+
+"자동"은 에이전트에 연결되면 NAS 가속, 아니면 자체 병렬 복사를 고른다.
+복사만 한다. 원본이나 대상의 파일을 지우는 기능(미러, 이동)은 없다.
+
+## 빌드와 실행
+
+.NET 10 SDK가 필요하다.
+
+배포 폴더 `publish`를 만드는 명령 두 개(앱은 exe 하나로, 에이전트는 `publish\nas-agent\app`으로):
+
+```powershell
+dotnet publish src/StreamFall.App -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish
+```
+
+```powershell
+dotnet publish src/StreamFall.Agent -c Release -o publish/nas-agent/app
+```
+
+단축키를 켜 두면 `publish\StreamFall.exe`가 실행 중이라 덮어쓸 수 없으니, 설정에서 단축키를 지우고 빌드한다.
+
+설치 파일 `StreamFall-Setup-버전.exe`는 `tools\make-setup.ps1`로 만든다(Inno Setup 6 필요, 구성은 `tools\setup.iss`).
+.NET을 함께 담고, 설치할 때 `StreamFall.exe --setup`으로 우클릭 메뉴를 등록하고 제거할 때 `--uninstall`로 모두 지운다(`Setup.cs`).
+버전은 `StreamFall.App.csproj`의 `Version`만 고치면 된다. 배포까지 하려면 아래 "자동 업데이트"의 `tools\release.ps1`을 쓴다.
+함께 담는 라이브러리를 바꾸면 `src/StreamFall.App/licenses.txt`도 고친다.
+
+`publish\StreamFall.exe`를 실행한다. 테스트는 `dotnet test`.
+`publish` 폴더가 곧 배포본이다. 사용자용 안내는 `publish\설명서.txt`, NAS 설정 파일은 `publish\nas-agent\compose.yml`이며
+이 두 파일은 빌드로 만들어지지 않으니 지우지 않는다.
+
+git에는 `publish\설명서.txt`만 들어 있고 `compose.yml`은 실제 토큰이 있을 수 있어 뺐다. 새로 받은 소스에서는
+`tools\compose.sample.yml`을 `publish\nas-agent\compose.yml`로 복사하고 위의 두 명령으로 빌드한다. `compose.yml`의 구성을 고치면 견본도 함께 고친다.
+
+## 화면과 탐색기 연동
+
+메인 창은 없다. 그냥 실행하면 설정 창(`SettingsWindow`)이 뜨고, 복사는 탐색기에서 시작한다.
+
+| 시작 방법 | 실행 인자 |
+|---|---|
+| 우클릭 메뉴 "StreamFall로 붙여넣기", 단축키 | `--paste-to 폴더` (원본은 클립보드의 파일) |
+| 보내기 메뉴 | `--dst 폴더 파일…` |
+
+- 세 가지 모두 바로 복사하고, 0.7초 안에 끝나지 않으면 진행 창(`PasteWindow`, `WaterView`)을 띄운다. 끝나면 저절로 닫는다.
+  수위가 진행률, 물줄기 굵기가 속도(이번 복사의 최고 속도 대비)다. 실패하면 창을 닫지 않고 이유와 "다시 시도"를 보여 준다.
+- 대상에 이름이 같고 내용이 다른 파일이 있으면 묻지 않고 덮어쓴다. 이름이 같은 원본이 둘 있으면 시작하지 않는다.
+- 우클릭 메뉴와 단축키는 설정 → "일반", 보내기는 "NAS" 탭에서 켠다. exe 위치를 옮기면 다시 켜야 한다.
+- 단축키를 켜면 `StreamFall.exe --hotkey`가 로그인할 때 창 없이 실행된다. 탐색기나 바탕 화면이 앞에 있을 때만 키를 잡는다.
+- "프롬프트 복사"의 글은 `NasPrompt.cs`에 있다. exe 옆의 `nas-agent\compose.yml`을 붙이되 토큰은 가린다.
+
+Windows 11 메뉴는 서명된 앱 패키지(`src/StreamFall.App/menu.msix`, 소스는 `src/StreamFall.Menu`)로 넣으며 exe 안에 들어 있다.
+메뉴 코드를 고쳤을 때만 `tools\make-menu.ps1`을 실행한 뒤 앱을 다시 빌드한다(Visual Studio C++ 도구와 Windows SDK 필요).
+
+## NAS 에이전트 설치
+
+NAS에서 빌드하지 않는다. PC에서 만든 `publish\nas-agent` 폴더를 올리고 Docker 앱에서 실행만 한다.
+
+1. 파일을 받을 NAS 폴더를 정한다. 이 폴더가 Docker 프로젝트 폴더(저장 경로)가 된다.
+2. `publish\nas-agent` 폴더를 통째로 그 폴더 안에 복사하고, `compose.yml`의 ★1 `STREAMFALL_TOKEN`만 고친다.
+   compose의 받을 폴더는 `.`(프로젝트 폴더)이고, 에이전트는 그 안에서 `nas-agent/app`을 스스로 찾는다.
+   UGREEN Docker 앱은 compose를 프로젝트 폴더에 저장하고 상대 경로를 그 폴더 기준으로 푼다(첫 compose의 `./app`이 프로젝트 폴더 안에 생긴 것으로 확인).
+   `/volume1/...` 같은 절대 경로는 공유 폴더 표시 이름과 실제 경로가 달라 맞히기 어려워 쓰지 않는다.
+3. NAS의 Docker 앱 → 프로젝트 → 새로 만들기에서, 저장 경로를 1번 폴더로 지정하고 `compose.yml` 내용으로 배포한다.
+4. PC 앱의 "NAS" 탭에 입력한다.
+   - NAS 주소: `http://<NAS 주소>:8722` (밖에서도 쓰려면 NAS의 Tailscale IP)
+   - 토큰: ★1에 적은 비밀번호
+   - 공유 경로: 1번 폴더가 PC에서 보이는 경로 (예: `Z:\`)
+5. "연결 확인"을 누른다.
+
+에이전트는 받은 파일을 공유 폴더의 소유자 계정으로 만든다(uid/gid를 따로 적을 필요 없음).
+대상 폴더가 "공유 경로" 안에 있을 때만 가속 전송을 쓴다. 통신은 암호화하지 않은 HTTP이므로
+집 내부망이나 Tailscale 안에서만 쓰고, 8722 포트를 공유기에서 외부로 열지 않는다.
+
+
+## 저장 위치
+
+- NAS 가속 설정과 마지막 복사 옵션: `%AppData%\StreamFall\streamfall.json`
+- 작업 로그: `%LocalAppData%\StreamFall\logs`
+
+## 자동 업데이트
+
+새 버전은 공개 저장소 [munchmon/StreamFall-releases](https://github.com/munchmon/StreamFall-releases)의 Releases에 올린다. 설치 파일만 있고 소스는 없다.
+
+- 확인: 설정 창을 열 때, 그리고 6시간에 한 번(단축키 상주 프로세스 또는 복사가 끝났을 때 `StreamFall.exe --update`를 창 없이 띄운다)
+- 설치: "자동 업데이트"가 켜져 있으면 창이나 복사가 없을 때 조용히 설치한다. "설치" 버튼을 누르면 바로 설치하고 설정 창을 다시 연다
+- 설치 파일로 설치한 경우에만 된다(`unins000.exe`가 옆에 있는지로 안다). exe만 두고 쓰면 받는 곳을 열어 준다
+- 검증: `latest.json`은 ECDSA P-256으로 서명하고 앱에 넣은 공개 키(`Updates.cs`)로 확인한다. 설치 파일은 그 안의 SHA-256과 맞을 때만 실행한다
+
+### 배포
+
+1. `StreamFall.App.csproj`의 `Version`을 올린다
+2. 설치된 모든 PC가 이 버전으로 바뀌므로 테스트한 뒤 실행한다
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\release.ps1
+```
+
+잘못 올렸으면 고쳐서 더 높은 버전으로 다시 올린다. 앱은 낮은 버전으로 돌아가지 않는다.
+
+**서명 키** `%USERPROFILE%\.streamfall\update-key.pem`은 이 PC에만 있다. 잃어버리면 이미 설치된 앱을 업데이트할 수 없고,
+새어 나가면 가짜 버전에 서명할 수 있다. 안전한 곳에 백업하고 저장소나 서버에는 올리지 않는다.
+
+## 의견 보내기
+
+설정 창의 글을 CoMem과 함께 쓰는 서버로 보낸다(`Feedback.cs`). 글만 보내고, 구분하려고 앞에 `[StreamFall]`을 붙인다. 읽는 법은 CoMem의 `ops/FEEDBACK-server.md`에 있다.

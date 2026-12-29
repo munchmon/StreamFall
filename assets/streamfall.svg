@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- StreamFall 아이콘: 위에서 흘러내린 줄기(파일)가 아래 받침(NAS)으로 떨어지는 모양.
+       이 파일을 고치면 tools/make-icon.ps1의 같은 좌표도 고친 뒤 스크립트를 다시 실행해 ico를 만든다. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#378ADD"/>
+      <stop offset="1" stop-color="#0C447C"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 양옆의 짧은 줄기 -->
+    <path d="M 76 60 L 76 100" opacity="0.6"/>
+    <path d="M 180 60 L 180 100" opacity="0.6"/>
+    <!-- 가운데 줄기와 화살촉 -->
+    <path d="M 128 56 L 128 164"/>
+    <path d="M 88 126 L 128 166 L 168 126"/>
+    <!-- 받침 -->
+    <path d="M 72 204 L 184 204"/>
+  </g>
+</svg>

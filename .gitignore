@@ -1,0 +1,17 @@
+# 빌드하면 다시 생기는 것
+bin/
+obj/
+.vs/
+*.user
+/StreamFall-Setup-*.exe
+/*.zip
+
+# publish에서는 직접 쓴 설명서만 관리한다.
+# compose.yml에는 실제 NAS 토큰이 들어 있을 수 있어 올리지 않는다(토큰을 뺀 견본은 tools/compose.sample.yml)
+/publish/*
+!/publish/설명서.txt
+
+# 서명 키와 인증서는 절대 올리지 않는다
+*.pem
+*.pfx
+*.key

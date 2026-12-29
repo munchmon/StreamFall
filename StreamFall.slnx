@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StreamFall.Agent/StreamFall.Agent.csproj" />
+    <Project Path="src/StreamFall.App/StreamFall.App.csproj" />
+    <Project Path="src/StreamFall.Core/StreamFall.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StreamFall.Tests/StreamFall.Tests.csproj" />
+  </Folder>
+</Solution>

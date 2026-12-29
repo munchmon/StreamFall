@@ -9,7 +9,7 @@ if (-not $iscc) { throw 'Inno Setup 6이 없습니다.' }
 
 $tmp = Join-Path $env:TEMP "streamfall-setup-$PID"
 try {
-    dotnet publish $proj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:SatelliteResourceLanguages=ko -o $tmp
+    dotnet publish $proj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:DebugType=none -p:SatelliteResourceLanguages=ko -o $tmp
     if ($LASTEXITCODE) { throw '빌드하지 못했습니다.' }
     Copy-Item "$root\publish\설명서.txt" $tmp
     Copy-Item "$root\publish\nas-agent" $tmp -Recurse

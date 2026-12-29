@@ -11,17 +11,19 @@ Press `Ctrl+C` as usual, then **right-click → Paste with StreamFall** in the d
 
 ## How fast is it?
 
-<img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 small files, StreamFall 2.4 s, Explorer 6.9 s. 300 photo-sized files, both 0.9 s. One 3 GB file, 6.5 s and 6.0 s">
+<img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 small files, StreamFall 2.2 s, Explorer 8.7 s. 300 photo-sized files, 1.7 s and 1.2 s. One 3 GB file, 5.2 s and 4.7 s">
 
-Folders with many small files (documents, source code, websites) copied **about 2.9 times faster** than with Explorer. With a few large files there is almost no difference.
+Folders with many small files (documents, source code, websites) copied **about 3 to 4 times faster** than with Explorer.
+For larger files such as photos and videos it is not faster than Explorer: the copy speed is similar, and it finished about 0.5 s later, mostly because the program has to start.
 
 <details>
 <summary>How this was measured</summary>
 
 - Copying within one NVMe SSD on Windows 11, Ryzen 5 PRO 6650H, with Windows Security real-time scanning on
 - The Explorer figures come from calling the Windows shell copy function (with its progress window) from a script. Source files were read once beforehand, so they were cached in memory
-- Median of 5 alternating runs. StreamFall's times include starting the program (about 0.5 s)
-- Results for the 3 GB file varied widely (Explorer 1.8–8.3 s, StreamFall 2.3–6.8 s)
+- Median of 5 alternating runs, each started after pending disk writes had finished. StreamFall's times include starting and closing the program (about 0.4 s)
+- Small files were measured in two sessions, giving 2.9 and 4.0 times. The chart shows the second
+- Results for the 3 GB file varied widely (Explorer 4.2–10.4 s, StreamFall 4.5–11.8 s)
 - Measured with a development build of 0.3.1 and default settings. Results depend on the disk and the files; hard disks and USB drives were not measured
 
 </details>

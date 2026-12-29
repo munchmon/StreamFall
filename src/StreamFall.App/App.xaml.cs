@@ -89,12 +89,12 @@ public partial class App : Application
         // 설명이 긴 툴팁을 다 읽을 수 있게 표시 시간을 기본 5초에서 30초로 늘린다
         ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(30000));
 
-        Recolor(Resources);
-        UseDarkColors();
+        void Theme() { Recolor(Resources); UseDarkColors(); }
 
         var vm = new MainViewModel();
         if (e.Args is [] or [Reopened]) // 그냥 실행하면 설정 창이 전부다
         {
+            Theme();
             if (e.Args.Length > 0) vm.Notice = F($"{vm.Version}(으)로 업데이트했습니다.");
             var settings = new SettingsWindow { DataContext = vm };
             if (e.Args.Length > 0) ShowInFront(settings); else settings.Show();
@@ -109,6 +109,7 @@ public partial class App : Application
         void Popup()
         {
             if (popup != null) return;
+            Theme(); // 창을 띄울 때만 필요하다. 먼저 하면 그만큼 복사가 늦게 시작된다
             popup = new PasteWindow { DataContext = vm };
             ShowInFront(popup);
         }

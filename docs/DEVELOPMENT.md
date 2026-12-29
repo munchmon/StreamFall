@@ -57,6 +57,7 @@ git에는 `publish\설명서.txt`만 들어 있고 `compose.yml`은 실제 토�
 
 Windows 11 메뉴는 서명된 앱 패키지(`src/StreamFall.App/menu.msix`, 소스는 `src/StreamFall.Menu`)로 넣으며 exe 안에 들어 있습니다.
 메뉴 코드를 고쳤을 때만 `tools\make-menu.ps1`을 실행한 뒤 앱을 다시 빌드합니다(Visual Studio C++ 도구와 Windows SDK 필요).
+서명 인증서 `CN=StreamFall`은 배포하는 PC의 사용자 인증서 저장소에 있습니다. 바뀌면 이미 메뉴를 켠 PC는 메뉴를 껐다 켜야 새 메뉴로 바뀌므로(그 전에는 옛 메뉴가 그대로 동작) 백업해 두세요.
 
 ## 복사 방식
 

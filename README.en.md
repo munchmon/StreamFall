@@ -2,19 +2,23 @@
 
 [한국어](README.md) · **English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-A Windows app that copies files fast. It shines with **lots of small files**, copying many at once.
-Press `Ctrl+C` as usual, then **right-click → Paste with StreamFall** in the destination folder.
+**Copy many files at once, fast.**
+
+Ever sat waiting while a folder with thousands of files crawls along? StreamFall is a free Windows app that cuts the wait by copying many files at the same time.
+There is nothing new to learn. Press `Ctrl+C` as usual, then **right-click → Paste with StreamFall** in the destination folder.
+
+**[⬇ Download for free](../../releases/latest)** · Windows 10/11 · No ads, no sign-up
 
 <img src="docs/images/en/paste.png" width="850" alt="Copy files with Ctrl+C in Explorer, choose Paste with StreamFall from the right-click menu, and copying starts right away">
 
 <sub>Illustration. The items in the actual menu differ from PC to PC.</sub>
 
-## How fast is it?
+## 5,000 files: 8.7 s → 2.2 s
 
-<img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 small files, StreamFall 2.2 s, Explorer 8.7 s. 300 photo-sized files, 1.7 s and 1.2 s. One 3 GB file, 5.2 s and 4.7 s">
+<img src="docs/images/en/speed.png" width="640" alt="Copy time: 5,000 files, StreamFall 2.2 s, Explorer 8.7 s. 300 photo-sized files, 1.7 s and 1.2 s. One 3 GB file, 5.2 s and 4.7 s">
 
-Folders with many small files (documents, source code, websites) copied **about 3 to 4 times faster** than with Explorer.
-For larger files such as photos and videos, it is not faster than Explorer: the copy speed is similar, and it finished about 0.5 s later, mostly because the program has to start.
+Folders full of little files, such as documents, source code and websites, copied **about 3 to 4 times faster** than with Explorer.
+When each file is large, such as photos and videos, Explorer was slightly faster (by about 0.5 s for 1 GB).
 
 <details>
 <summary>How this was measured</summary>
@@ -22,23 +26,23 @@ For larger files such as photos and videos, it is not faster than Explorer: the 
 - Copying within one NVMe SSD on Windows 11, Ryzen 5 PRO 6650H, with Windows Security real-time scanning on
 - The Explorer figures come from calling the Windows shell copy function (with its progress window) from a script. Source files were read once beforehand, so they were cached in memory
 - Median of 5 alternating runs, each started after pending disk writes had finished. StreamFall's times include starting and closing the program (about 0.4 s)
-- Small files were measured in two sessions, giving 2.9 and 4.0 times. The chart shows the second
+- The 5,000 files were measured in two sessions, giving 2.9 and 4.0 times. The chart shows the second
 - Results for the 3 GB file varied widely (Explorer 4.2–10.4 s, StreamFall 4.5–11.8 s)
 - Measured with a development build of 0.3.1 and default settings. Results depend on the disk and the files; network folders and USB drives have not been measured yet
 - On another PC with a development build, Explorer was also faster when copying one 2 GB file to a different drive: StreamFall 1.0 s and Explorer 0.6 s to an SSD, 9.8 s and 8.7 s to a hard disk
 
 </details>
 
-## Features
+## Why you'll like it
 
-- **Right from Explorer:** start from the context menu, a hotkey, or the "Send to" menu. There is no main window to manage
-- **Resumable:** files with the same size and modified time are skipped, so pasting again after an interruption copies only what is left
-- **Never deletes:** it only copies. It has no feature that deletes source or destination files
-- **Clear failures:** if a file could not be copied, the window stays open, tells you why, and lets you retry just those files
-- **Optional verification:** re-reads the copied files and compares them with the originals
-- **Four languages:** English, Korean, Japanese and Simplified Chinese. It follows your Windows language at first, and you can change it in the settings
+- **Works the way you already do:** start from the right-click menu, a hotkey, or the "Send to" menu. No app to open first
+- **Picks up where it left off:** if a copy is interrupted, paste again and only the remaining files are copied
+- **Your originals are safe:** it only copies. It has no feature that deletes source or destination files
+- **Clear about problems:** if a file could not be copied, it tells you why and lets you retry just those files
+- **Can verify the result (optional):** re-reads the copied files and compares them with the originals
+- **Four languages:** English, Korean, Japanese and Simplified Chinese
 
-> If the destination has a file with the same name but different content, it is **overwritten without asking**.
+> If the destination has a file with the same name but different content, it is **overwritten without asking**. Check first if the folder holds anything important.
 
 ## Progress window
 

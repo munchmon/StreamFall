@@ -93,4 +93,11 @@ public sealed class LocalCopyTests : IDisposable
         var result = await Run(src, Path.Combine(_tmp, "dst"), Context());
         Assert.True(result.Ok, result.Summary);
     }
+
+    [Theory]
+    [InlineData(@"C:\a.bin", @"C:\b\a.bin", 1L << 30, true)]
+    [InlineData(@"C:\a.bin", @"D:\a.bin", 1L << 30, false)] // 다른 드라이브로 가는 큰 파일은 조각내어 보낸다
+    [InlineData(@"C:\a.bin", @"D:\a.bin", 1L << 20, true)]
+    public void 드라이브와_크기에_맞는_방식을_고른다(string src, string dst, long size, bool expected) =>
+        Assert.Equal(expected, StreamFall.Core.Engines.LocalCopy.Suits(new(src, dst, size, default)));
 }

@@ -20,6 +20,15 @@ static class LocalCopy
         catch (ArgumentException) { return false; }
     }
 
+    /// <summary>
+    /// 큰 파일은 같은 드라이브 안에서만 맡긴다. 그때는 이 방식이 조각내어 보내는 것보다 빠른 것을 재어 확인했다.
+    /// 다른 드라이브로 가는 큰 파일은 읽기와 쓰기가 서로 다른 장치라 사정이 다르므로 조각내어 동시에 보낸다.
+    /// </summary>
+    public static bool Suits(FileItem f) => f.Size < NativeEngine.PieceMin || SameDrive(f.Src, f.Dst);
+
+    internal static bool SameDrive(string a, string b) =>
+        string.Equals(Path.GetPathRoot(Path.GetFullPath(a)), Path.GetPathRoot(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+
     public static void Copy(FileItem f, StrongBox<long> written, JobContext ctx)
     {
         ProgressRoutine? report = f.Size < ReportMin ? null : (_, done, _, _, _, _, _, _, _) =>

@@ -65,7 +65,7 @@ public sealed class NativeEngine : ICopyEngine
                 var dir = Path.GetDirectoryName(f.Dst)!;
                 // 폴더당 한 번만 만들되, 다른 스레드는 생성이 끝날 때까지 기다려야 한다(먼저 쓰면 경로 없음 오류)
                 _ = made.GetOrAdd(dir, d => new Lazy<bool>(() => Directory.CreateDirectory(d).Exists, LazyThreadSafetyMode.PublicationOnly)).Value;
-                if (local) LocalCopy.Copy(f, written, ctx);
+                if (local && LocalCopy.Suits(f)) LocalCopy.Copy(f, written, ctx);
                 else
                 {
                     await CopyBytesAsync(f, written, ctx);

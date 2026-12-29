@@ -9,12 +9,13 @@
 #include <string>
 using namespace Microsoft::WRL;
 
-// 앱이 메뉴를 등록할 때 적어 두는 StreamFall.exe 위치
-static bool ExePath(wchar_t (&path)[1024])
+// 앱이 메뉴를 등록할 때 적어 두는 값. Exe는 StreamFall.exe 위치, Title은 고른 언어로 된 메뉴 글자
+static bool Setting(PCWSTR name, wchar_t (&value)[1024])
 {
-    DWORD size = sizeof(path);
-    return RegGetValueW(HKEY_CURRENT_USER, L"Software\\StreamFall", L"Exe", RRF_RT_REG_SZ, nullptr, path, &size) == ERROR_SUCCESS;
+    DWORD size = sizeof(value);
+    return RegGetValueW(HKEY_CURRENT_USER, L"Software\\StreamFall", name, RRF_RT_REG_SZ, nullptr, value, &size) == ERROR_SUCCESS;
 }
+static bool ExePath(wchar_t (&path)[1024]) { return Setting(L"Exe", path); }
 
 class __declspec(uuid("7B0B6C5E-6B0D-4E0B-9C61-5D1F2A7E8C34")) PasteCommand
     : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorerCommand, IObjectWithSite>
@@ -45,7 +46,11 @@ public:
         return _site ? _site.CopyTo(iid, out) : E_FAIL;
     }
 
-    IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* out) override { return SHStrDupW(L"StreamFall로 붙여넣기", out); }
+    IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* out) override
+    {
+        wchar_t title[1024];
+        return SHStrDupW(Setting(L"Title", title) ? title : L"StreamFall로 붙여넣기", out);
+    }
     IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* out) override
     {
         *out = nullptr;

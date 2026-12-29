@@ -23,7 +23,7 @@ public sealed class NativeEngine : ICopyEngine
     {
         var p = ctx.Progress;
         var failed = p.FailureCount;
-        return new(failed == 0, $"복사한 파일 {p.FilesDone - failed}개, 이미 있어서 건너뛴 파일 {skipped}개, 실패 {failed}개");
+        return new(failed == 0, F($"복사한 파일 {p.FilesDone - failed}개, 이미 있어서 건너뛴 파일 {skipped}개, 실패 {failed}개"));
     }
 
     internal static void CreateDirs(IEnumerable<string> dirs, JobContext ctx)
@@ -63,10 +63,10 @@ public sealed class NativeEngine : ICopyEngine
 
                 // shortcut: 수정 시각만 보존한다. 읽기 전용/숨김 속성과 ACL이 필요해지면 robocopy 엔진을 쓴다.
                 File.SetLastWriteTimeUtc(f.Dst, f.MtimeUtc);
-                if (job.Verify && !await SameHashAsync(f.Src, f.Dst, ctx.Ct)) throw new IOException("복사 후 해시가 다릅니다.");
+                if (job.Verify && !await SameHashAsync(f.Src, f.Dst, ctx.Ct)) throw new IOException(T("복사 후 해시가 다릅니다."));
                 Interlocked.Add(ref p.BytesDone, f.Size - written.Value); // 검색 뒤 크기가 바뀐 파일 보정
                 Interlocked.Increment(ref p.FilesDone);
-                ctx.Log($"복사함: {f.Src}");
+                ctx.Log(F($"복사함: {f.Src}"));
                 return;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -74,7 +74,7 @@ public sealed class NativeEngine : ICopyEngine
                 Interlocked.Add(ref p.BytesDone, -written.Value);
                 if (attempt < job.Retries)
                 {
-                    ctx.Log($"{job.WaitSeconds}초 뒤 다시 시도합니다({attempt + 1}/{job.Retries}): {f.Src} — {Text.Reason(e)}");
+                    ctx.Log(F($"{job.WaitSeconds}초 뒤 다시 시도합니다({attempt + 1}/{job.Retries}): {f.Src} — {Text.Reason(e)}"));
                     await Task.Delay(TimeSpan.FromSeconds(job.WaitSeconds), ctx.Ct);
                     continue;
                 }

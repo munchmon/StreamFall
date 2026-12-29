@@ -8,6 +8,7 @@ public partial class PasteWindow : Window
 
     public PasteWindow()
     {
+        Fonts.Apply(this);
         InitializeComponent();
         Water.PauseButton = PauseButton;
         // 복사 중에 ✕를 누르면 중지로 친다. 정리가 끝나면 App이 창을 닫는다

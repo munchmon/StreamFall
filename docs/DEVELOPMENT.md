@@ -58,6 +58,17 @@ git에는 `publish\설명서.txt`만 들어 있고 `compose.yml`은 실제 토�
 Windows 11 메뉴는 서명된 앱 패키지(`src/StreamFall.App/menu.msix`, 소스는 `src/StreamFall.Menu`)로 넣으며 exe 안에 들어 있다.
 메뉴 코드를 고쳤을 때만 `tools\make-menu.ps1`을 실행한 뒤 앱을 다시 빌드한다(Visual Studio C++ 도구와 Windows SDK 필요).
 
+## 언어
+
+코드와 XAML에는 한국어를 그대로 적고, 다른 언어는 `src/StreamFall.Core/lang.json`에서 그 한국어를 찾아 바꾼다(`Lang.cs`).
+
+- C#: `T("복사 실패")`, 값이 들어가면 `F($"{n}개 복사 실패")`. XAML: `{local:Tr '단축키'}`
+- 표의 열쇠는 한국어, 값은 [영어, 일본어, 중국어]다. 값이 들어가는 자리는 `{0}`으로 적는다. 한국어를 고치면 열쇠도 고친다.
+- 빠지거나 남는 번역은 `LangTests`가 잡는다. AI에게 줄 글은 길어서 `NasPrompt.cs`에 언어별로 있다.
+- 처음에는 Windows 언어를 따르고(없는 언어면 영어), 설정에서 고르면 그것을 쓴다. 바꾸면 설정 창이 새로 열린다.
+- Windows 11 우클릭 메뉴의 글자는 앱이 `HKCU\Software\StreamFall`의 `Title`에 적고 메뉴 DLL이 읽는다.
+- 설치 화면의 문구는 `tools\setup.iss`에 있다. 중국어는 Inno Setup에 번역이 없어 영어로 나온다.
+
 ## NAS 에이전트 설치
 
 NAS에서 빌드하지 않는다. PC에서 만든 `publish\nas-agent` 폴더를 올리고 Docker 앱에서 실행만 한다.

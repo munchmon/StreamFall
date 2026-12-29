@@ -9,18 +9,21 @@ public partial class SettingsWindow : Window
     readonly HookProc _hookProc; // 네이티브가 들고 있는 동안 수거되지 않게 잡아 둔다
     nint _hook;
     uint _held;
+    bool _reopening;
 
     public SettingsWindow()
     {
+        Fonts.Apply(this);
         InitializeComponent();
         _hookProc = OnKey;
         Deactivated += (_, _) => Unhook();
         Closed += (_, _) => Unhook();
         Activated += (_, _) => Vm.Refresh();
-        Closing += (_, _) => { Vm.SaveData(); Vm.UpdateOnClose(); };
+        Closing += (_, _) => { Vm.SaveData(); if (!_reopening) Vm.UpdateOnClose(); };
         MaxHeight = SystemParameters.WorkArea.Height; // 화면보다 길면 안쪽을 스크롤한다
         Loaded += (_, _) =>
         {
+            Vm.LanguageChanged += () => Dispatcher.BeginInvoke(Reopen); // 고르기 상자가 닫힌 뒤에
             Vm.ShowHotkey();
             TokenHidden.Password = Vm.AgentToken;
             Vm.PropertyChanged += (_, e) =>
@@ -28,6 +31,21 @@ public partial class SettingsWindow : Window
                 if (e.PropertyName == nameof(Vm.AgentToken) && TokenHidden.Password != Vm.AgentToken) TokenHidden.Password = Vm.AgentToken;
             };
         };
+    }
+
+    /// <summary>바뀐 언어로 같은 자리에 창을 새로 연다. 쓰던 의견은 옮긴다.</summary>
+    void Reopen()
+    {
+        if (_reopening) return;
+        _reopening = true;
+        Vm.SaveData();
+        var vm = new MainViewModel { FeedbackText = Vm.FeedbackText };
+        var next = new SettingsWindow { DataContext = vm, WindowStartupLocation = WindowStartupLocation.Manual, Left = Left, Top = Top };
+        Application.Current.MainWindow = next;
+        next.Show();
+        next.LanguageBox.Focus();
+        Close();
+        _ = vm.CheckUpdateAsync();
     }
 
     MainViewModel Vm => (MainViewModel)DataContext;
@@ -52,7 +70,7 @@ public partial class SettingsWindow : Window
     void Hotkey_GotFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         Unhook();
-        (Vm.HotkeyText, Vm.HotkeyHint, Vm.Notice) = ("키를 누르세요…", "Esc 취소 · Delete, Backspace 삭제", "");
+        (Vm.HotkeyText, Vm.HotkeyHint, Vm.Notice) = (T("키를 누르세요…"), T("Esc 취소 · Delete, Backspace 삭제"), "");
         _hook = SetWindowsHookEx(13 /* WH_KEYBOARD_LL */, _hookProc, GetModuleHandle(null), 0);
     }
 

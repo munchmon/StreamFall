@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using StreamFall.Core;
 
 namespace StreamFall.App;
 
@@ -76,6 +77,7 @@ public partial class App : Application
             finally { Shutdown(); }
             return;
         }
+        Lang.Use(MainViewModel.LoadData().Language);
         if (Setup.IsCommand(e.Args))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -93,7 +95,7 @@ public partial class App : Application
         var vm = new MainViewModel();
         if (e.Args is [] or [Reopened]) // 그냥 실행하면 설정 창이 전부다
         {
-            if (e.Args.Length > 0) vm.Notice = $"{vm.Version}(으)로 업데이트했습니다.";
+            if (e.Args.Length > 0) vm.Notice = F($"{vm.Version}(으)로 업데이트했습니다.");
             var settings = new SettingsWindow { DataContext = vm };
             if (e.Args.Length > 0) ShowInFront(settings); else settings.Show();
             _ = vm.CheckUpdateAsync();

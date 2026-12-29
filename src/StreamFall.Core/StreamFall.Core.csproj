@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 번역 표. 열쇠는 코드에 적힌 한국어, 값은 [영어, 일본어, 중국어] -->
+    <EmbeddedResource Include="lang.json" LogicalName="lang.json" />
+    <Using Include="StreamFall.Core.Lang" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="StreamFall.Tests" />
   </ItemGroup>
 

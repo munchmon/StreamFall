@@ -4,6 +4,9 @@ using System.Net.Http.Headers;
 
 namespace StreamFall.Core.Engines;
 
+/// <summary>에이전트가 오류를 돌려줬다. 문구는 이미 사람이 읽을 말이다.</summary>
+sealed class AgentReplyException(string message) : HttpRequestException(message);
+
 /// <summary>
 /// 3단계 엔진. 작은 파일을 tar 스트림으로 묶어 NAS 에이전트로 보낸다(파일당 SMB 왕복이 사라진다).
 /// 큰 파일은 묶어도 이득이 없어 SMB로 직접 복사한다.
@@ -43,29 +46,29 @@ public sealed class AgentEngine(AgentSettings agent) : ICopyEngine
             return res.StatusCode switch
             {
                 HttpStatusCode.OK => null,
-                HttpStatusCode.Unauthorized => "토큰이 맞지 않습니다.",
-                _ => $"에이전트 응답 오류({(int)res.StatusCode})",
+                HttpStatusCode.Unauthorized => T("토큰이 맞지 않습니다."),
+                _ => F($"에이전트 응답 오류({(int)res.StatusCode})"),
             };
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException or InvalidOperationException)
         {
             return e is InvalidOperationException
-                ? "에이전트 주소 형식이 올바르지 않습니다(예: http://100.64.0.10:8722)"
-                : $"에이전트 확인 실패: {Text.Reason(e)}";
+                ? T("에이전트 주소 형식이 올바르지 않습니다(예: http://100.64.0.10:8722)")
+                : F($"에이전트 확인 실패: {Text.Reason(e)}");
         }
     }
 
     public async Task<CopyResult> RunAsync(CopyJob job, JobContext ctx)
     {
         if (!Covers(agent, job.Destination))
-            return new(false, "대상 폴더가 NAS 가속 설정의 공유 경로 안에 있지 않습니다.");
+            return new(false, T("대상 폴더가 NAS 가속 설정의 공유 경로 안에 있지 않습니다."));
 
         var scan = await Task.Run(() => Plan.Scan(job, ctx), ctx.Ct);
         NativeEngine.CreateDirs(scan.EmptyDirs, ctx);
 
         var small = scan.Files.Where(f => f.Size < NativeEngine.SmallLimit).ToList();
         var large = scan.Files.Where(f => f.Size >= NativeEngine.SmallLimit).ToList();
-        ctx.Log($"작은 파일 {small.Count}개는 NAS 가속으로, 큰 파일 {large.Count}개는 일반 복사로 보냅니다.");
+        ctx.Log(F($"작은 파일 {small.Count}개는 NAS 가속으로, 큰 파일 {large.Count}개는 일반 복사로 보냅니다."));
 
         using var http = NewClient(agent, Timeout.InfiniteTimeSpan);
         await Task.WhenAll(
@@ -102,7 +105,7 @@ public sealed class AgentEngine(AgentSettings agent) : ICopyEngine
                 using var req = new HttpRequestMessage(HttpMethod.Post, "upload") { Content = content };
                 using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ctx.Ct);
                 if (!res.IsSuccessStatusCode)
-                    throw new HttpRequestException($"에이전트 오류 {(int)res.StatusCode}: {await res.Content.ReadAsStringAsync(ctx.Ct)}");
+                    throw new AgentReplyException(F($"에이전트 오류 {(int)res.StatusCode}: {await res.Content.ReadAsStringAsync(ctx.Ct)}"));
 
                 foreach (var (f, reason) in content.Unreadable)
                 {
@@ -111,9 +114,9 @@ public sealed class AgentEngine(AgentSettings agent) : ICopyEngine
                 }
                 if (job.Verify)
                     foreach (var f in batch.Except(content.Unreadable.Select(u => u.File)))
-                        if (!await NativeEngine.SameHashAsync(f.Src, f.Dst, ctx.Ct)) p.Fail(f.Src, "복사 후 해시가 다릅니다.");
+                        if (!await NativeEngine.SameHashAsync(f.Src, f.Dst, ctx.Ct)) p.Fail(f.Src, T("복사 후 해시가 다릅니다."));
                 Interlocked.Add(ref p.FilesDone, batch.Count);
-                ctx.Log($"NAS 가속으로 {batch.Count}개 보냄");
+                ctx.Log(F($"NAS 가속으로 {batch.Count}개 보냄"));
                 return;
             }
             catch (Exception e) when (e is HttpRequestException or IOException)
@@ -121,7 +124,7 @@ public sealed class AgentEngine(AgentSettings agent) : ICopyEngine
                 Interlocked.Add(ref p.BytesDone, -content.Bytes);
                 if (attempt < job.Retries)
                 {
-                    ctx.Log($"NAS 가속 전송이 끊겨 {job.WaitSeconds}초 뒤 다시 시도합니다({attempt + 1}/{job.Retries}): {Text.Reason(e)}");
+                    ctx.Log(F($"NAS 가속 전송이 끊겨 {job.WaitSeconds}초 뒤 다시 시도합니다({attempt + 1}/{job.Retries}): {Text.Reason(e)}"));
                     await Task.Delay(TimeSpan.FromSeconds(job.WaitSeconds), ctx.Ct);
                     continue;
                 }
@@ -129,7 +132,7 @@ public sealed class AgentEngine(AgentSettings agent) : ICopyEngine
                 foreach (var f in batch)
                 {
                     Interlocked.Add(ref p.BytesDone, f.Size);
-                    p.Fail(f.Src, $"NAS 가속 전송 실패: {Text.Reason(e)}");
+                    p.Fail(f.Src, F($"NAS 가속 전송 실패: {Text.Reason(e)}"));
                 }
                 Interlocked.Add(ref p.FilesDone, batch.Count);
                 return;

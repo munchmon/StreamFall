@@ -12,21 +12,21 @@ public static class Plan
     /// <summary>실행 전 검사. 문제가 있으면 사용자에게 보여 줄 메시지를, 없으면 null을 돌려준다.</summary>
     public static string? Validate(CopyJob job)
     {
-        if (job.Sources.Count == 0) return "원본을 넣으세요.";
-        if (string.IsNullOrWhiteSpace(job.Destination)) return "대상 폴더를 지정하세요.";
+        if (job.Sources.Count == 0) return T("원본을 넣으세요.");
+        if (string.IsNullOrWhiteSpace(job.Destination)) return T("대상 폴더를 지정하세요.");
         var dst = Full(job.Destination);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var s in job.Sources)
         {
-            if (string.IsNullOrWhiteSpace(s) || (!File.Exists(s) && !Directory.Exists(s))) return $"원본이 없습니다: {s}";
+            if (string.IsNullOrWhiteSpace(s) || (!File.Exists(s) && !Directory.Exists(s))) return F($"원본이 없습니다: {s}");
             var p = Full(s);
             var name = Path.GetFileName(p);
             if (Directory.Exists(p) && (dst + "\\").StartsWith(p + "\\", StringComparison.OrdinalIgnoreCase))
-                return $"원본 폴더 안으로는 복사할 수 없습니다: {s}";
+                return F($"원본 폴더 안으로는 복사할 수 없습니다: {s}");
             if (Path.Combine(dst, name).Equals(p, StringComparison.OrdinalIgnoreCase))
-                return $"원본이 이미 대상 폴더 안에 있습니다: {s}";
+                return F($"원본이 이미 대상 폴더 안에 있습니다: {s}");
             // 서로 다른 폴더에서 온 같은 이름은 대상에서 하나로 합쳐져 덮어쓰게 되므로 막는다
-            if (!names.Add(name)) return $"이름이 같은 항목이 둘 이상 있습니다: {name}. 대상에서 하나로 합쳐지므로 하나를 빼세요.";
+            if (!names.Add(name)) return F($"이름이 같은 항목이 둘 이상 있습니다: {name}. 대상에서 하나로 합쳐지므로 하나를 빼세요.");
         }
         return null;
     }
@@ -91,7 +91,7 @@ public static class Plan
                 {
                     var f = new FileInfo(Path.Combine(leg.SrcDir, name));
                     if (f.Exists) Add(f, Path.Combine(leg.DstDir, name));
-                    else ctx.Progress.Fail(f.FullName, "원본 파일이 없습니다.");
+                    else ctx.Progress.Fail(f.FullName, T("원본 파일이 없습니다."));
                 }
                 continue;
             }
@@ -110,7 +110,7 @@ public static class Plan
         dirs.ExceptWith(nonEmpty);
         ctx.Progress.FilesTotal = files.Count;
         ctx.Progress.BytesTotal = files.Sum(f => f.Size);
-        ctx.Log($"확인 완료: 보낼 파일 {files.Count}개({Text.Size(ctx.Progress.BytesTotal)}), 이미 있어서 건너뛸 파일 {skipped}개");
+        ctx.Log(F($"확인 완료: 보낼 파일 {files.Count}개({Text.Size(ctx.Progress.BytesTotal)}), 이미 있어서 건너뛸 파일 {skipped}개"));
         return new(files, [.. dirs], skipped);
     }
 

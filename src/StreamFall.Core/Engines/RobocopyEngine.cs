@@ -24,15 +24,16 @@ public sealed partial class RobocopyEngine : ICopyEngine
     /// <summary>robocopy 종료 코드는 비트 조합이다. 8 미만이면 성공.</summary>
     public static CopyResult Interpret(int code)
     {
-        if (code is < 0 or >= 32) return new(false, $"robocopy가 비정상 종료했습니다(코드 {code}).");
+        if (code is < 0 or >= 32) return new(false, F($"robocopy가 비정상 종료했습니다(코드 {code})."));
         var parts = new List<string>();
-        if ((code & 16) != 0) parts.Add("복사를 진행하지 못했습니다(경로나 권한을 확인하세요)");
-        if ((code & 8) != 0) parts.Add("일부 파일을 복사하지 못했습니다");
-        if ((code & 4) != 0) parts.Add("이름은 같은데 종류가 다른 항목이 있습니다(파일과 폴더)");
-        if ((code & 2) != 0) parts.Add("대상에만 있는 파일이 있습니다(그대로 둠)");
-        if ((code & 1) != 0) parts.Add("파일을 복사했습니다");
-        if (code == 0) parts.Add("복사할 것이 없습니다(이미 모두 같음)");
-        return new(code < 8, $"{string.Join(", ", parts)} [robocopy 코드 {code}]");
+        if ((code & 16) != 0) parts.Add(T("복사를 진행하지 못했습니다(경로나 권한을 확인하세요)"));
+        if ((code & 8) != 0) parts.Add(T("일부 파일을 복사하지 못했습니다"));
+        if ((code & 4) != 0) parts.Add(T("이름은 같은데 종류가 다른 항목이 있습니다(파일과 폴더)"));
+        if ((code & 2) != 0) parts.Add(T("대상에만 있는 파일이 있습니다(그대로 둠)"));
+        if ((code & 1) != 0) parts.Add(T("파일을 복사했습니다"));
+        if (code == 0) parts.Add(T("복사할 것이 없습니다(이미 모두 같음)"));
+        var summary = string.Join(", ", parts);
+        return new(code < 8, F($"{summary} [robocopy 코드 {code}]"));
     }
 
     public enum LineKind { Other, File, Extra, Percent, Error }
@@ -83,7 +84,7 @@ public sealed partial class RobocopyEngine : ICopyEngine
                 Interlocked.Increment(ref p.FilesTotal);
                 Interlocked.Add(ref p.BytesTotal, l.Size);
             });
-        ctx.Log($"확인 완료: 보낼 파일 {p.FilesTotal}개({Text.Size(p.BytesTotal)}). 이미 같은 파일은 건너뜁니다.");
+        ctx.Log(F($"확인 완료: 보낼 파일 {p.FilesTotal}개({Text.Size(p.BytesTotal)}). 이미 같은 파일은 건너뜁니다."));
 
         // 2차: 실제 복사
         var code = 0;
@@ -92,7 +93,7 @@ public sealed partial class RobocopyEngine : ICopyEngine
         {
             await ctx.Pause.WaitAsync(ctx.Ct);
             var args = BuildArgs(job, leg, false);
-            ctx.Log("실행한 명령: robocopy " + string.Join(' ', args));
+            ctx.Log(F($"실행한 명령: robocopy {string.Join(' ', args)}"));
             long curSize = 0, curReported = 0;
             var hasCur = false;
             string? errorPath = null;
@@ -109,7 +110,7 @@ public sealed partial class RobocopyEngine : ICopyEngine
             {
                 var l = Parse(line);
                 // 파일 줄은 다른 엔진과 같은 문구로 적고, 그 밖의 줄(오류, 재시도 안내)은 robocopy가 낸 그대로 둔다
-                if (l.Kind == LineKind.File) ctx.Log($"복사함: {l.Path}");
+                if (l.Kind == LineKind.File) ctx.Log(F($"복사함: {l.Path}"));
                 else if (l.Kind is LineKind.Other or LineKind.Error && line.Trim().Length > 0) ctx.Log(line.Trim());
                 if (errorPath != null && l.Kind == LineKind.Other && line.Trim().Length > 0)
                 {
@@ -158,7 +159,7 @@ public sealed partial class RobocopyEngine : ICopyEngine
             StandardOutputEncoding = OemEncoding,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("robocopy를 실행할 수 없습니다.");
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException(T("robocopy를 실행할 수 없습니다."));
 
         void OnPause(bool paused)
         {

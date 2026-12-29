@@ -25,8 +25,24 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 
+; Windows 언어로 나온다. 맞는 언어가 없으면 맨 앞의 영어를 고른 채 묻는다(중국어 번역은 Inno Setup에 들어 있지 않다)
+ShowLanguageDialog=auto
+
 [Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+
+[CustomMessages]
+en.Menu=Registering the right-click menu... Choose "Yes" if Windows asks for permission.
+ko.Menu=우클릭 메뉴를 등록하는 중... 관리자 권한을 물으면 "예"를 누르세요.
+ja.Menu=右クリックメニューを登録しています... 管理者権限を求められたら「はい」を押してください。
+en.Finish=Finishing...
+ko.Finish=마무리하는 중...
+ja.Finish=仕上げています...
+en.Erase=Also delete the settings (NAS address and token, copy options) and the copy logs?%nChoose "No" if you plan to install StreamFall again.
+ko.Erase=설정(NAS 주소와 토큰, 복사 옵션)과 복사 기록도 지울까요?%n다시 설치할 계획이면 "아니요"를 누르세요.
+ja.Erase=設定(NAS のアドレスとトークン、コピーのオプション)とコピーの記録も削除しますか?%nもう一度インストールする予定なら「いいえ」を押してください。
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
@@ -36,10 +52,10 @@ Name: "{autoprograms}\StreamFall"; Filename: "{app}\StreamFall.exe"
 
 [Run]
 ; 앱의 업데이트(Updates.cs)는 /UPDATE=1을, 끝나고 설정 창을 다시 열려면 /REOPEN=1을 붙여 부른다
-Filename: "{app}\StreamFall.exe"; Parameters: "--setup"; StatusMsg: "우클릭 메뉴를 등록하는 중... 관리자 권한을 물으면 '예'를 누르세요."; Check: not Asked('UPDATE')
-Filename: "{app}\StreamFall.exe"; Parameters: "--setup-update"; StatusMsg: "마무리하는 중..."; Check: Asked('UPDATE')
+Filename: "{app}\StreamFall.exe"; Parameters: "--setup"; StatusMsg: "{cm:Menu}"; Check: not Asked('UPDATE')
+Filename: "{app}\StreamFall.exe"; Parameters: "--setup-update"; StatusMsg: "{cm:Finish}"; Check: Asked('UPDATE')
 Filename: "{app}\StreamFall.exe"; Parameters: "--updated"; Flags: nowait; Check: Asked('REOPEN')
-Filename: "{app}\StreamFall.exe"; Description: "StreamFall 실행"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\StreamFall.exe"; Description: "{cm:LaunchProgram,StreamFall}"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\StreamFall.exe"; Parameters: "--uninstall"; RunOnceId: "Unregister"
@@ -64,7 +80,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep <> usPostUninstall then Exit;
   if not (DirExists(ExpandConstant('{userappdata}\StreamFall')) or DirExists(ExpandConstant('{localappdata}\StreamFall'))) then Exit;
-  if SuppressibleMsgBox('설정(NAS 주소와 토큰, 복사 옵션)과 복사 기록도 지울까요?' + #13#10 + '다시 설치할 계획이면 "아니요"를 누르세요.',
+  if SuppressibleMsgBox(CustomMessage('Erase'),
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
   begin
     DelTree(ExpandConstant('{userappdata}\StreamFall'), True, True, True);

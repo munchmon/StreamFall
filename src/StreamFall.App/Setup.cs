@@ -17,8 +17,8 @@ static class Setup
         if (command is "--setup" or "--setup-update")
         {
             // 업데이트할 때는 꺼 둔 우클릭 메뉴를 다시 켜지 않는다
-            if ((command == "--setup" || ExplorerMenu.RegisteredExe != null) && await ExplorerMenu.RegisterAsync() is { } error)
-                Warn($"우클릭 메뉴를 등록하지 못했습니다.\n{error}\n\nStreamFall의 설정 → [일반] 탭에서 우클릭 메뉴를 켜면 다시 할 수 있습니다.");
+            if ((command == "--setup" || ExplorerMenu.RegisteredExe != null) && await ExplorerMenu.RegisterAsync(mayAsk: command == "--setup") is { } error)
+                Warn(F($"우클릭 메뉴를 등록하지 못했습니다.\n{error}\n\nStreamFall의 설정 → [일반] 탭에서 우클릭 메뉴를 켜면 다시 할 수 있습니다."));
             if (Hotkey.Current is { } g) Hotkey.Set(g); // 쓰던 단축키가 새로 설치한 exe를 부르게 한다
             return;
         }
@@ -28,7 +28,7 @@ static class Setup
             Hotkey.Set(null);
             foreach (var lnk in Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "StreamFall - *.lnk")) File.Delete(lnk);
             var error = await ExplorerMenu.UnregisterAsync() ?? await ExplorerMenu.UntrustAsync();
-            if (error != null) Warn($"우클릭 메뉴를 모두 지우지 못했습니다.\n{error}");
+            if (error != null) Warn(F($"우클릭 메뉴를 모두 지우지 못했습니다.\n{error}"));
         }
 
         // exe 파일을 바꾸거나 지울 수 있게 상주 프로세스가 끝나기를 기다린다

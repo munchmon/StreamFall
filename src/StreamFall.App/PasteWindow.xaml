@@ -30,10 +30,10 @@
                            Foreground="#E6F1FB" ToolTip="{Binding FailDetail}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28">
-                <Button x:Name="RetryButton" Content="다시 시도" Width="104" Background="#E6F1FB" Foreground="#0C447C" BorderThickness="0" Click="Retry_Click"
-                        ToolTip="이미 복사한 파일은 건너뛰고 못 보낸 파일만 다시 보냅니다." />
-                <Button Content="자세히" Width="104" Margin="8,0,0,0" Background="Transparent" Foreground="#E6F1FB" BorderThickness="0" Click="Details_Click" Visibility="{Binding HasLog, Converter={StaticResource Vis}}"
-                        ToolTip="복사 기록을 열어 실패한 파일을 모두 보여 줍니다." />
+                <Button x:Name="RetryButton" Content="{local:Tr '다시 시도'}" Width="104" Background="#E6F1FB" Foreground="#0C447C" BorderThickness="0" Click="Retry_Click"
+                        ToolTip="{local:Tr '이미 복사한 파일은 건너뛰고 못 보낸 파일만 다시 보냅니다.'}" />
+                <Button Content="{local:Tr '자세히'}" Width="104" Margin="8,0,0,0" Background="Transparent" Foreground="#E6F1FB" BorderThickness="0" Click="Details_Click" Visibility="{Binding HasLog, Converter={StaticResource Vis}}"
+                        ToolTip="{local:Tr '복사 기록을 열어 실패한 파일을 모두 보여 줍니다.'}" />
             </StackPanel>
         </Grid>
     </Grid>

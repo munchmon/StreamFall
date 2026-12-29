@@ -17,6 +17,7 @@ static class ExplorerMenu
 {
     const string ClassicKey = @"Software\Classes\Directory\Background\shell\StreamFall";
     const string AppKey = @"Software\StreamFall";
+    static string Title => T("StreamFall로 붙여넣기");
     static bool IsWindows11 => Environment.OSVersion.Version.Build >= 22000;
 
     /// <summary>메뉴가 부르는 exe의 경로. 등록되어 있지 않으면 null.</summary>
@@ -40,13 +41,14 @@ static class ExplorerMenu
     static extern int GetPackagesByPackageFamily(string family, ref uint count, nint names, ref uint length, nint buffer);
 
     /// <summary>등록하고 성공하면 null, 실패하면 사용자에게 보여 줄 이유를 돌려준다.</summary>
-    public static async Task<string?> RegisterAsync()
+    /// <param name="mayAsk">false면 관리자 권한을 묻지 않는다. 서명 인증서가 바뀌어 물어야 하는 경우에는 전에 넣은 메뉴를 그대로 둔다</param>
+    public static async Task<string?> RegisterAsync(bool mayAsk = true)
     {
         var exe = Environment.ProcessPath!;
         if (!IsWindows11)
         {
             using var key = Registry.CurrentUser.CreateSubKey(ClassicKey);
-            key.SetValue("", "StreamFall로 붙여넣기");
+            key.SetValue("", Title);
             key.SetValue("Icon", exe);
             using var cmd = key.CreateSubKey("command");
             cmd.SetValue("", $"\"{exe}\" --paste-to \"%V\"");
@@ -57,16 +59,21 @@ static class ExplorerMenu
         {
             if (!IsTrusted(cert))
             {
+                if (!mayAsk)
+                {
+                    WriteSettings(exe);
+                    return null;
+                }
                 // 이 PC가 menu.msix의 서명을 믿게 한다. 이 단계만 관리자 권한이 필요하고 PC마다 한 번이면 된다.
                 var (code, _) = await PowerShell(
                     "$s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPeople','LocalMachine'; $s.Open('ReadWrite'); " +
                     $"$s.Add((New-Object Security.Cryptography.X509Certificates.X509Certificate2 (,[Convert]::FromBase64String('{Convert.ToBase64String(cert.RawData)}'))))",
                     admin: true);
-                if (code != 0 || !IsTrusted(cert)) return "인증서를 설치하지 못했습니다. 관리자 권한 확인 창에서 '예'를 눌러야 합니다.";
+                if (code != 0 || !IsTrusted(cert)) return T("인증서를 설치하지 못했습니다. 관리자 권한 확인 창에서 '예'를 눌러야 합니다.");
             }
         }
 
-        using (var key = Registry.CurrentUser.CreateSubKey(AppKey)) key.SetValue("Exe", exe); // 메뉴 DLL이 읽는 exe 위치
+        WriteSettings(exe);
         var msix = Path.Combine(Path.GetTempPath(), $"streamfall-menu-{Environment.ProcessId}.msix");
         try
         {
@@ -77,6 +84,22 @@ static class ExplorerMenu
         finally { File.Delete(msix); }
         Registry.CurrentUser.DeleteSubKeyTree(ClassicKey, false); // 예전 버전이 '추가 옵션 표시'에 넣은 항목과 겹치지 않게
         return null;
+    }
+
+    /// <summary>메뉴 DLL이 읽는 값.</summary>
+    static void WriteSettings(string exe)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(AppKey);
+        key.SetValue("Exe", exe);
+        key.SetValue("Title", Title);
+    }
+
+    /// <summary>언어를 바꿨을 때 이미 등록된 메뉴의 글자도 바꾼다.</summary>
+    public static void UpdateTitle()
+    {
+        if (RegisteredExe is null) return;
+        using var key = Registry.CurrentUser.CreateSubKey(IsWindows11 ? AppKey : ClassicKey);
+        key.SetValue(IsWindows11 ? "Title" : "", Title);
     }
 
     public static async Task<string?> UnregisterAsync()
@@ -92,10 +115,17 @@ static class ExplorerMenu
     /// <summary>등록할 때 설치한 인증서를 지운다. 관리자 권한을 한 번 묻는다.</summary>
     public static async Task<string?> UntrustAsync()
     {
-        using var cert = X509CertificateLoader.LoadCertificate(Resource("menu.cer"));
-        if (!IsTrusted(cert)) return null;
-        await PowerShell($"Remove-Item 'Cert:\\LocalMachine\\TrustedPeople\\{cert.Thumbprint}'", admin: true);
-        return IsTrusted(cert) ? "인증서를 지우지 못했습니다. 관리자 권한 확인 창에서 '예'를 눌러야 합니다." : null;
+        // 예전 버전이 다른 인증서를 넣었을 수도 있어 이름으로 찾아 모두 지운다
+        const string subject = "CN=StreamFall";
+        static bool Any()
+        {
+            using var store = new X509Store(StoreName.TrustedPeople, StoreLocation.LocalMachine);
+            store.Open(OpenFlags.ReadOnly);
+            return store.Certificates.Any(c => c.Subject == subject);
+        }
+        if (!Any()) return null;
+        await PowerShell($"Get-ChildItem Cert:\\LocalMachine\\TrustedPeople | Where-Object Subject -eq '{subject}' | Remove-Item", admin: true);
+        return Any() ? T("인증서를 지우지 못했습니다. 관리자 권한 확인 창에서 '예'를 눌러야 합니다.") : null;
     }
 
     static bool IsTrusted(X509Certificate2 cert)

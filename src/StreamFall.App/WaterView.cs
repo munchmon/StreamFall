@@ -23,7 +23,7 @@ public sealed class WaterView : FrameworkElement
         Deep = Rgb(0x185FA5), Bubble = Rgb(0x378ADD), OnDeep = Rgb(0xE6F1FB),
         // 일시정지: 물이 회색으로 멈춘다
         StreamOff = Rgb(0xB3B3B3), StreakOff = Rgb(0xD1D1D1), OnStreamOff = Rgb(0x2C2C2C), DeepOff = Rgb(0x5E5E5E), OnDeepOff = Rgb(0xEFEFEF);
-    static readonly Typeface Face = new(new FontFamily("Segoe UI, Malgun Gothic"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    static readonly Typeface Face = new(Fonts.Drawing, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     readonly DispatcherTimer _timer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
     readonly double[] _trail = Enumerable.Repeat(0.5, Trail).ToArray();
@@ -218,9 +218,9 @@ public sealed class WaterView : FrameworkElement
         var hot = PauseButton is { IsMouseOver: true } || (PauseButton is { IsKeyboardFocused: true } && InputManager.Current.MostRecentInputDevice is KeyboardDevice);
         var show = hot || vm.IsPaused || Window.GetWindow(this) is { IsMouseOver: true };
         var percent = $"{Math.Floor(vm.Percent):0}%";
-        var state = vm.IsPaused ? "일시정지" : vm.IsScanning ? "파일 확인 중" : vm.EtaText;
+        var state = vm.IsPaused ? T("일시정지") : vm.IsScanning ? T("파일 확인 중") : vm.EtaText;
         var speed = vm.IsPaused || vm.IsScanning ? "" : vm.SpeedText;
-        if (vm.FailCount > 0) speed += $"{(speed.Length > 0 ? " · " : "")}실패 {vm.FailCount:N0}개";
+        if (vm.FailCount > 0) speed += (speed.Length > 0 ? " · " : "") + F($"실패 {vm.FailCount:N0}개");
         var key = $"{percent}|{state}|{speed}|{show}|{hot}|{vm.IsPaused}";
         if (key == _labelKey) return _label;
         _labelKey = key;

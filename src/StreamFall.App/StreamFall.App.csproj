@@ -9,7 +9,7 @@
     <AssemblyName>StreamFall</AssemblyName>
     <RootNamespace>StreamFall.App</RootNamespace>
     <!-- 설정 창 아래에 표시되는 버전 -->
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <!-- exe 아이콘(탐색기, 작업 표시줄, 우클릭 메뉴). tools/make-icon.ps1로 만든다 -->
     <ApplicationIcon>streamfall.ico</ApplicationIcon>
     <!-- WPF0001: 내장 Fluent 테마(ThemeMode)가 아직 실험 기능으로 표시되어 있다 -->
@@ -23,6 +23,10 @@
     <EmbeddedResource Include="menu.msix;menu.cer" LogicalName="%(Filename)%(Extension)" />
     <!-- 함께 배포하는 오픈소스의 라이선스 전문. 설정 창 맨 아래에서 연다 -->
     <EmbeddedResource Include="licenses.txt" LogicalName="licenses.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="StreamFall.Core.Lang" Static="true" />
   </ItemGroup>
 
   <ItemGroup>

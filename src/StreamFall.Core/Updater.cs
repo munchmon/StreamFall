@@ -37,10 +37,10 @@ public sealed class Updater(HttpClient http, string releases, string publicKey)
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limit.CancelAfter(Stall);
             using var reply = await http.GetAsync($"{releases}/latest/download/latest.json", limit.Token);
-            if (reply.StatusCode == HttpStatusCode.NotFound) throw new UpdateException("올라온 버전 정보를 찾지 못했습니다.");
+            if (reply.StatusCode == HttpStatusCode.NotFound) throw new UpdateException(T("올라온 버전 정보를 찾지 못했습니다."));
             json = await reply.EnsureSuccessStatusCode().Content.ReadAsStringAsync(limit.Token);
         }
-        catch (Exception e) when (IsNetwork(e, ct)) { throw new UpdateException("업데이트 서버에 연결하지 못했습니다.", e); }
+        catch (Exception e) when (IsNetwork(e, ct)) { throw new UpdateException(T("업데이트 서버에 연결하지 못했습니다."), e); }
 
         var info = Read(json);
         // 어셈블리 버전은 네 자리(0.6.0.0)라 앞의 세 자리만 비교한다
@@ -56,14 +56,14 @@ public sealed class Updater(HttpClient http, string releases, string publicKey)
             using var key = ECDsa.Create();
             key.ImportSubjectPublicKeyInfo(Convert.FromBase64String(publicKey), out _);
             if (!key.VerifyData(Encoding.UTF8.GetBytes(data), Convert.FromBase64String(signature), HashAlgorithmName.SHA256))
-                throw new UpdateException("업데이트 정보의 서명이 맞지 않아 중단했습니다.");
+                throw new UpdateException(T("업데이트 정보의 서명이 맞지 않아 중단했습니다."));
             var info = JsonSerializer.Deserialize<UpdateInfo>(data, JsonSerializerOptions.Web);
             if (info is not { Sha256.Length: 64, Size: > 0 } || !Version.TryParse(info.Version, out var v) || v.ToString(3) != info.Version) throw new FormatException();
             return info;
         }
         catch (Exception e) when (e is JsonException or FormatException or ArgumentException or CryptographicException)
         {
-            throw new UpdateException("업데이트 정보를 읽지 못했습니다.", e);
+            throw new UpdateException(T("업데이트 정보를 읽지 못했습니다."), e);
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class Updater(HttpClient http, string releases, string publicKey)
             {
                 // 받으면서가 아니라 잠근 파일을 다시 읽어 확인한다. 그래야 확인한 내용과 실행할 내용이 같다
                 var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct));
-                if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase)) throw new UpdateException("받은 설치 파일이 원본과 달라 중단했습니다.");
+                if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase)) throw new UpdateException(T("받은 설치 파일이 원본과 달라 중단했습니다."));
                 return file;
             }
             catch { file.Dispose(); throw; }
@@ -91,7 +91,7 @@ public sealed class Updater(HttpClient http, string releases, string publicKey)
         catch (Exception e)
         {
             try { File.Delete(path); } catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
-            if (IsNetwork(e, ct)) throw new UpdateException("설치 파일을 받지 못했습니다. 인터넷 연결과 디스크 여유 공간을 확인하세요.", e);
+            if (IsNetwork(e, ct)) throw new UpdateException(T("설치 파일을 받지 못했습니다. 인터넷 연결과 디스크 여유 공간을 확인하세요."), e);
             throw;
         }
     }
@@ -109,7 +109,7 @@ public sealed class Updater(HttpClient http, string releases, string publicKey)
         while ((n = await from.ReadAsync(buffer, limit.Token)) > 0)
         {
             limit.CancelAfter(Stall);
-            if ((done += n) > info.Size) throw new UpdateException("받은 설치 파일이 원본과 달라 중단했습니다.");
+            if ((done += n) > info.Size) throw new UpdateException(T("받은 설치 파일이 원본과 달라 중단했습니다."));
             await to.WriteAsync(buffer.AsMemory(0, n), limit.Token);
             progress?.Report((double)done / info.Size);
         }

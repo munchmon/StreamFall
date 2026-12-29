@@ -24,8 +24,8 @@ public static class Feedback
             using var body = new StringContent(JsonSerializer.Serialize(new { text = Prefix + text.Trim() }), Encoding.UTF8, "application/json");
             using var reply = await http.PostAsync(Url, body, limit.Token);
             return reply.IsSuccessStatusCode ? null
-                : (int)reply.StatusCode == 429 ? "잠시 뒤에 다시 보내 주세요" : "보내지 못했습니다. 잠시 뒤에 다시 시도하세요";
+                : (int)reply.StatusCode == 429 ? T("잠시 뒤에 다시 보내 주세요") : T("보내지 못했습니다. 잠시 뒤에 다시 시도하세요");
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return "보내지 못했습니다. 인터넷 연결을 확인하세요"; }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return T("보내지 못했습니다. 인터넷 연결을 확인하세요"); }
     }
 }
